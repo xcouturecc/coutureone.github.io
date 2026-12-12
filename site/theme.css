@@ -586,20 +586,3 @@ button:disabled { cursor: wait; opacity: .65; }
 .comment-list .comment-body > a { color: var(--markdown-link-color); }
 .comment-list .comment-body:before { background: var(--bg-color); border-top-color: var(--border-color); border-left-color: var(--border-color); }
 .comment-list .markdown-body { white-space: normal; }
-
-/* Archive: a quiet, text-only extension of the home page. */
-.archive { max-width: 640px; margin: 0 auto; padding: 2rem 0 0; text-align: left; }
-.archive h1 { font-size: 1.8rem; margin: .8rem 0 .5rem; }
-.archive h2 { font-size: 1rem; margin: 1.8rem 0 .35rem; }
-.archive-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: .15rem 1.15rem; }
-.archive .archive-nav { justify-content: flex-start; margin: .25rem 0 1.5rem; }
-.archive-nav a, .archive-home { color: var(--markdown-link-color); font-size: .9rem; }
-.archive-nav a { display: inline-flex; align-items: center; min-height: 32px; }
-.archive-nav a[aria-current="page"], .archive-nav a:hover, .archive li a:hover {
-  text-decoration: underline; text-underline-offset: .25em;
-}
-.archive ul { list-style: none; padding: 0; margin: 0; }
-.archive li { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); gap: .6rem;
-  border-bottom: 1px solid var(--border-color); padding: .65rem 0; line-height: 1.5; }
-.archive li a { color: inherit; overflow-wrap: anywhere; }
-.archive time { font-variant-numeric: tabular-nums; opacity: .78; }

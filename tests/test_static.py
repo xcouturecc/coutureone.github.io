@@ -41,6 +41,24 @@ class StaticTests(unittest.TestCase):
                     if href.endswith('/'):
                         self.assertTrue((output / href.strip('/') / 'index.html').exists(), href)
 
+    def test_archive_navigation_and_exact_labels(self):
+        run = issue(54, '湘湖半马', labels=[{'name': 'running'}, {'name': '杂记'}])
+        tech = issue(47, 'MosDNS', labels=[{'name': '技术'}],
+                     created_at='2025-12-31T16:01:00Z')
+        with tempfile.TemporaryDirectory() as directory, patch.object(builder, 'request', return_value=b'<feed/>'):
+            output = Path(directory)
+            report = builder.build(output, [run, tech, issue(44)], False)
+            def html(route):
+                return BeautifulSoup((output / route.strip('/') / 'index.html').read_text(), 'html.parser')
+            self.assertEqual(html('/').select_one('.archive-nav a')['href'], '/archive/')
+            self.assertEqual(len(html('/archive/').select('.archive li')), 3)
+            self.assertEqual([a['href'] for a in html('/archive/running/').select('li a')], ['/posts/54/'])
+            self.assertEqual(html('/archive/tech/').select_one('time')['datetime'], '2026-01-01')
+            tag = html('/posts/54/').select_one('.labels a')['href']
+            self.assertEqual(tag, builder.archive_tag_path('running'))
+            self.assertEqual(html(tag).select_one('li a')['href'], '/posts/54/')
+            self.assertEqual(len(list(output.rglob('*.html'))), report['articles'] + report['pages'])
+
     def test_enrichment_mermaid_and_internal_links(self):
         body = '<section data-type="mermaid"><div data-plain="graph TD\nA--&gt;B"><pre hidden>fallback</pre></div></section><a href="https://github.com/coutureone/gitblog/issues/3">文章</a>'
         with tempfile.TemporaryDirectory() as directory:

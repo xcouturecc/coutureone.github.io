@@ -51,3 +51,15 @@ Avoid `git reset --hard` when unrelated local changes exist.
 The typography checkpoint still loads articles through GitHub API; the older
 `fb49d1b` checkpoint also contains the old username configuration. Prefer the
 `ce3dcfc` checkpoint for functional rollback.
+
+## Archive preview
+
+The archive is isolated on `preview/blog-archive`. The unchanged preview
+baseline is `647873eb1a917598d7f73b7e87bff29e5c288a8e`. Before merge,
+discard the preview to keep the production source and deployment unchanged.
+
+If it is merged and needs to be reverted, revert the archive's source changes
+(`scripts/build.py`, `site/theme.css`, and its test), then let the normal build
+regenerate `docs/` from current Issues. Avoid restoring old article data over
+subsequent content refreshes. For immediate recovery before the rebuild
+finishes, use Vercel's previous production deployment.

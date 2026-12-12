@@ -179,8 +179,12 @@ def render_content(content, assets, number):
     return str(soup)
 
 
+def local_date(value):
+    return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(ZoneInfo('Asia/Shanghai'))
+
+
 def display_date(value):
-    return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(ZoneInfo('Asia/Shanghai')).strftime('%b %d, %Y').replace(' 0', ' ')
+    return local_date(value).strftime('%b %d, %Y').replace(' 0', ' ')
 
 
 def esc(value):
@@ -215,6 +219,55 @@ def write(output, path, text):
     target = output / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text)
+
+
+ARCHIVE_TOPICS = {
+    'running': ('跑步', {'running'}),
+    'tech': ('技术', {'技术', 'Agent'}),
+    'notes': ('随笔', {'随笔', '杂记', '总结'}),
+}
+
+
+def archive_tag_path(name):
+    # A stable, ASCII-only path, even for labels with spaces or punctuation.
+    digest = hashlib.sha256(name.encode('utf-8')).hexdigest()[:16]
+    return '/archive/tag/' + digest + '/'
+
+
+def archive_nav(active=None, include_all=True):
+    links = ([('/archive/', '全部')] if include_all else [('/archive/', '归档')])
+    links += [(f'/archive/{key}/', title) for key, (title, _) in ARCHIVE_TOPICS.items()]
+    return '<nav class="archive-nav" aria-label="文章分类">' + ''.join(
+        f'<a href="{href}"' + (' aria-current="page"' if href == active else '') + f'>{title}</a>'
+        for href, title in links
+    ) + '</nav>'
+
+
+def write_archive(output, issues):
+    tags = {}
+    for issue in issues:
+        for name in {label['name'] for label in issue['labels']}:
+            tags.setdefault(name, []).append(issue)
+    routes = [('/archive/', '文章归档', issues)]
+    for key, (title, names) in ARCHIVE_TOPICS.items():
+        matching = [i for i in issues if any(l['name'] in names for l in i['labels'])]
+        routes.append((f'/archive/{key}/', title, matching))
+    routes.extend((archive_tag_path(name), '#' + name, tags[name]) for name in sorted(tags))
+    for path, title, matching in routes:
+        by_year = {}
+        for issue in matching:
+            date = local_date(issue['created_at'])
+            row = (f'<li><time datetime="{date.date().isoformat()}">{date:%m/%d}</time>'
+                   f'<a href="/posts/{issue["number"]}/">{esc(issue["title"])}</a></li>')
+            by_year.setdefault(date.year, []).append(row)
+        sections = ''.join(
+            f'<section><h2>{year}</h2><ul>{"".join(rows)}</ul></section>'
+            for year, rows in by_year.items()
+        ) or '<p>这个分类暂时没有文章。</p>'
+        body = (f'<div class="archive"><a class="archive-home" href="/">← 返回首页</a>'
+                f'<h1>{esc(title)}</h1>{archive_nav(path)}{sections}<!-- site-footer --></div>')
+        write(output, path.strip('/') + '/index.html', page(title + " - Couture's Blog", body, path))
+    return [path for path, _, _ in routes]
 
 
 def build(output, issues, images=True):
@@ -264,7 +317,7 @@ def build(output, issues, images=True):
         svg = (ROOT / 'site/icons' / (icon + '.svg')).read_text()
         social.append(f'<a href="{esc(url)}" aria-label="{label}" title="{label}"{target}>{svg}</a>')
     social = ''.join(social)
-    profile = f'''<div id="user"><a href="/"><img src="{esc(avatar_src)}" width="100" height="100" alt="Couture" decoding="async"></a><h1>Couture</h1><p>Persistence is the most valuable thing</p><div class="social" aria-label="社交链接">{social}</div></div>'''
+    profile = f'''<div id="user"><a href="/"><img src="{esc(avatar_src)}" width="100" height="100" alt="Couture" decoding="async"></a><h1>Couture</h1><p>Persistence is the most valuable thing</p><div class="social" aria-label="社交链接">{social}</div>{archive_nav(include_all=False)}</div>'''
     count = (len(issues) + PER_PAGE - 1) // PER_PAGE
     for n in range(1, count + 1):
         rows = []
@@ -284,20 +337,21 @@ def build(output, issues, images=True):
         number = issue['number']
         content = render_content(issue['body_html'], assets, number)
         plain = BeautifulSoup(content, 'html.parser').get_text(' ', strip=True)
-        labels = ''.join(f'<a href="{esc(label["url"].replace("api.github.com/repos/", "github.com/"))}">#{esc(label["name"])}</a>' for label in issue['labels'])
+        labels = ''.join(f'<a href="{archive_tag_path(label["name"])}">#{esc(label["name"])}</a>' for label in issue['labels'])
         github = issue['html_url']
         comments_control = f'<button type="button" class="button load-comments" data-count="{issue["comments"]}">View Comments ({issue["comments"]})</button>' if issue['comments'] else f'<a class="button" href="{github}#new_comment_field" target="_blank" rel="noopener noreferrer">Add Comments</a>'
         body = f'''<article id="post"><a class="back" href="/" aria-label="返回">{(ROOT / "site/icons/back.svg").read_text()}</a><h1>{esc(issue['title'])}</h1><p>Updated at<span>{display_date(issue['updated_at'])}</span></p><div class="markdown-body">{content}</div><div class="labels">{labels}</div><section id="comments" data-issue="{number}" aria-label="评论"><div class="comments-actions">{comments_control}</div><div class="comments-list" aria-live="polite"></div><!-- site-footer --></section></article>'''
         write(output, f'posts/{number}/index.html', page(issue['title'] + " - Couture's Blog", body, f'/posts/{number}/', plain, issue))
+    archives = write_archive(output, issues)
     feed = request(f'https://raw.githubusercontent.com/{REPO}/master/feed.xml').decode()
     feed = re.sub(r'https://blog\.xcouture\.cc/#/posts/(\d+)', r'https://blog.xcouture.cc/posts/\1/', feed)
     write(output, 'feed.xml', feed)
-    urls = ['/'] + [f'/posts/{i["number"]}/' for i in issues]
+    urls = ['/'] + archives + [f'/posts/{i["number"]}/' for i in issues]
     write(output, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{ORIGIN}{p}</loc></url>' for p in urls) + '</urlset>')
     write(output, 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')
     # Cursors in historical RSS/browser links retain a usable pagination destination.
     write(output, 'assets/legacy-pages.json', json.dumps({'__count': count, **{i['created_at']: n // PER_PAGE + 1 for n, i in enumerate(issues)}}))
-    report = {'articles': len(issues), 'pages': count, 'images': assets.stats}
+    report = {'articles': len(issues), 'pages': count + len(archives), 'images': assets.stats}
     write(output, 'build-report.json', json.dumps(report, indent=2))
     return report
 

@@ -169,7 +169,7 @@
 
     /* 主题切换按钮 */
     .theme-toggle {
-      position: fixed;
+      position: absolute;
       top: 1rem;
       right: 1rem;
       width: 32px;
@@ -182,15 +182,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      border-radius: 50%;
+      color: var(--text-color) !important;
+      opacity: .72;
+      border-radius: 50% !important;
       transition: background-color 0.3s ease;
     }
 
-    .theme-toggle:hover {
+    .theme-toggle:hover, .theme-toggle:focus-visible {
+      opacity: 1;
       background: var(--button-hover-bg) !important;
     }
 
+    .theme-toggle svg {display:block}
     .theme-toggle .sun, .theme-toggle .moon {
       position: absolute;
       transition: opacity 0.3s ease;
@@ -560,9 +563,8 @@
       .theme-toggle {
         top: 0.5rem;
         right: 0.5rem;
-        width: 28px;
-        height: 28px;
-        font-size: 18px;
+        width: 32px;
+        height: 32px;
       }
 
       .mermaid-toolbar {
@@ -595,7 +597,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .home-tools {position:absolute;top:1rem;right:calc(1rem + 40px);display:flex;gap:8px;z-index:10}
 .home-tools a {display:grid;place-items:center;width:32px;height:32px;color:var(--text-color);opacity:.72;border-radius:50%}
 .home-tools a:hover,.home-tools a:focus-visible {opacity:1;background:var(--button-hover-bg)}
-.home-tools svg {width:18px;height:18px}
+.theme-toggle svg, .home-tools svg {width:18px;height:18px}
 @media(max-width:768px){
  .home-tools {top:.5rem;right:calc(.5rem + 36px);gap:4px}
  .home-tools a {width:32px;height:32px}

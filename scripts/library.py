@@ -35,7 +35,7 @@ def enhance(root, api, repo, origin, search_url):
                 tags[name].append(entry.replace('<time>',f'<time>{day:%Y}-'))
             return f'<div class="post"><a href="{url}"><h2>{title}</h2><p>{date}</p></a><div>'+''.join(tag_link(n,True) for n in names)+'</div></div>'
         raw=re.sub(r'<a class="post" href="([^"]+)"><h2>(.*?)</h2><div>(.*?)</div><p>(.*?)</p></a>',row,raw)
-        path.write_text(raw.replace('</div></div><div id="posts">',icons+'</div></div><div id="posts">'))
+        path.write_text(raw)
     urls=list(titles)
     for i,url in enumerate(urls):
         path=root/url.strip('/')/'index.html'
@@ -84,4 +84,6 @@ def enhance(root, api, repo, origin, search_url):
         save(tag_url(tag),'#'+tag,''.join(rows))
     data=json.dumps(index,ensure_ascii=False).replace('<',r'\u003c')
     save('/search/','搜索',f'<input type="search" autofocus aria-label="搜索文章" placeholder="搜索标题、标签或正文"><p class="meta" id="results" aria-live="polite"></p><script type="application/json" id="index">{data}</script><script defer src="{search_url}"></script>')
+    for path in [root/'index.html', *root.glob('page/*/index.html')]:
+        path.write_text(path.read_text().replace('<body>', '<body><nav class="home-tools" aria-label="站内导航">'+icons+'</nav>', 1))
     return pages

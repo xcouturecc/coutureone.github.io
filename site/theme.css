@@ -591,7 +591,15 @@ button:disabled { cursor: wait; opacity: .65; }
 .comment-list .markdown-body { white-space: normal; }
 [data-theme=dark] :is(#user h1,#posts h2,#post > h1) {color:#d5dce4}
 [data-theme=dark] :is(#user p,#posts p,#post > p,#post > p span,#footer,#footer a,#post .labels a){color:#9ca8b5}
-#user .social {column-gap:clamp(6px,calc((100vw - 206px)/8),22px)}
+#user .social {column-gap:clamp(6px,calc((100vw - 170px)/6),22px)}
+.home-tools {position:absolute;top:1rem;right:calc(1rem + 40px);display:flex;gap:8px;z-index:10}
+.home-tools a {display:grid;place-items:center;width:32px;height:32px;color:var(--text-color);opacity:.72;border-radius:50%}
+.home-tools a:hover,.home-tools a:focus-visible {opacity:1;background:var(--button-hover-bg)}
+.home-tools svg {width:18px;height:18px}
+@media(max-width:768px){
+ .home-tools {top:.5rem;right:calc(.5rem + 36px);gap:4px}
+ .home-tools a {width:32px;height:32px}
+}
 #posts .post > a {display:block;color:inherit}
 #posts .post div a:hover span {text-decoration:underline}
 .library {padding-top:54px;line-height:1.55}

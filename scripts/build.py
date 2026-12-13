@@ -294,10 +294,20 @@ def build(output, issues, images=True):
         path = '/' if n == 1 else f'/page/{n}/'
         body = profile + '<div id="posts">' + ''.join(rows) + pagination + '<!-- site-footer --></div>'
         write(output, 'index.html' if n == 1 else f'page/{n}/index.html', page("Couture's Blog", body, path, cover=cover))
+    feed_content = {}
     for issue in issues:
         number = issue['number']
         content = render_content(issue['body_html'], assets, number)
-        plain = BeautifulSoup(content, 'html.parser').get_text(' ', strip=True)
+        fragment = BeautifulSoup(content, 'html.parser')
+        plain = fragment.get_text(' ', strip=True)
+        for node in fragment.select('[href], [src], [srcset]'):
+            for attr in ('src','href'):
+                value = node.get(attr, '')
+                if value.startswith('/') and not value.startswith('//'):
+                    node[attr] = ORIGIN + value
+            if node.has_attr('srcset'):
+                del node['srcset']
+        feed_content[number] = str(fragment)
         labels = ''.join(f'<a href="{esc(label["url"].replace("api.github.com/repos/", "github.com/"))}">#{esc(label["name"])}</a>' for label in issue['labels'])
         github = issue['html_url']
         comments_control = f'<button type="button" class="button load-comments" data-count="{issue["comments"]}">View Comments ({issue["comments"]})</button>' if issue['comments'] else f'<a class="button" href="{github}#new_comment_field" target="_blank" rel="noopener noreferrer">Add Comments</a>'
@@ -320,7 +330,7 @@ def build(output, issues, images=True):
             ET.SubElement(entry, field).text = issue[key]
         for label in issue['labels']:
             ET.SubElement(entry, 'category', term=label['name'])
-        ET.SubElement(entry, 'content', type='html').text = issue['body_html']
+        ET.SubElement(entry, 'content', type='html').text = feed_content[issue['number']]
     write(output, 'feed.xml', ET.tostring(feed, encoding='unicode'))
     urls = ['/'] + [f'/posts/{i["number"]}/' for i in issues]
     write(output, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{ORIGIN}{p}</loc></url>' for p in urls) + '</urlset>')

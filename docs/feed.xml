@@ -31,7 +31,7 @@
 软路由 10.10.1。1 上的 garmin-mcp-cn 容器
         ↓ 软路由本机仅监听 127.0.0.1:18765
         ├─ Mac 的 SSH 隧道 → Codex 里的 garmin_cn 工具
-        └─ 软路由定时脚本 → AI 训练日报 → Bark 手机推送"&gt;&lt;pre lang="text" class="notranslate"&gt;&lt;code class="notranslate"&gt;Garmin Connect 中国区
+        └─ 软路由定时脚本 → AI 训练日报 → Bark 手机推送"&gt;&lt;pre class="notranslate" lang="text"&gt;&lt;code class="notranslate"&gt;Garmin Connect 中国区
         ↓
 软路由 10.10.1。1 上的 garmin-mcp-cn 容器
         ↓ 软路由本机仅监听 127.0.0.1:18765
@@ -45,11 +45,11 @@
 &lt;p dir="auto"&gt; 我特意让端口只绑定在软路由的回环地址。这个 HTTP MCP 服务本身没有额外的访问认证，因此不适合直接暴露到局域网或公网；远程访问由 SSH 隧道承担。&lt;/p&gt;
 &lt;h2 dir="auto"&gt;第二步：用 SSH 隧道连接 Mac 和软路由&lt;/h2&gt;
 &lt;p dir="auto"&gt; Mac 上运行一个由 &lt;code class="notranslate"&gt;launchd&lt;/code&gt; 管理的常驻 SSH 端口转发：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="ssh -N -L 127.0.0.1:18765:127.0.0.1:18765 root@10.10.1.1"&gt;&lt;pre class="notranslate"&gt;ssh -N -L 127.0.0.1:18765:127.0.0.1:18765 root@10.10.1.1&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="ssh -N -L 127.0.0.1:18765:127.0.0.1:18765 root@10.10.1.1" dir="auto"&gt;&lt;pre class="notranslate"&gt;ssh -N -L 127.0.0.1:18765:127.0.0.1:18765 root@10.10.1.1&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt; 这样，Mac 访问本机的 &lt;code class="notranslate"&gt;127.0.0.1:18765&lt;/code&gt;，请求就会通过 SSH 转到软路由上的 Garmin MCP。隧道设置为登录后启动，并在连接中断后自动重启。&lt;/p&gt;
 &lt;p dir="auto"&gt;Codex 的配置很简单：&lt;/p&gt;
-&lt;div class="highlight highlight-source-toml notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="[mcp_servers.garmin_cn]
-url = &amp;quot;http://127.0.0.1:18765/mcp&amp;quot;"&gt;&lt;pre class="notranslate"&gt;[&lt;span class="pl-en"&gt;mcp_servers&lt;/span&gt;.&lt;span class="pl-en"&gt;garmin_cn&lt;/span&gt;]
+&lt;div class="highlight highlight-source-toml notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content='[mcp_servers.garmin_cn]
+url = "http://127.0.0.1:18765/mcp"' dir="auto"&gt;&lt;pre class="notranslate"&gt;[&lt;span class="pl-en"&gt;mcp_servers&lt;/span&gt;.&lt;span class="pl-en"&gt;garmin_cn&lt;/span&gt;]
 &lt;span class="pl-smi"&gt;url&lt;/span&gt; = &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;http://127.0.0.1:18765/mcp&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt; 接通后，Codex 中就能看到 &lt;code class="notranslate"&gt;garmin_cn&lt;/code&gt; 提供的工具。我可以直接问“最近一周跑量比上一周增加了多少”“昨晚睡眠和 HRV 怎么样”，AI 会调用相应工具取数，再结合问题进行解释。&lt;/p&gt;
 &lt;h2 dir="auto"&gt;第三步：让数据每天主动来找我&lt;/h2&gt;
@@ -59,21 +59,21 @@ url = &amp;quot;http://127.0.0.1:18765/mcp&amp;quot;"&gt;&lt;pre class="notransl
 &lt;p dir="auto"&gt; 对我来说，最大的变化是佳明数据终于能进入日常工作流：想分析时，在 Codex 里直接问；不想主动打开应用时，早上的训练日报会自己送到手机。感谢 [Garmin MCP Server 的开源作者和贡献者]借助开源项目 &lt;a href="https://github.com/Taxuspt/garmin_mcp"&gt;Garmin MCP Server&lt;/a&gt;，让我可以在保留中国区账号的前提下，把这些数据真正用起来。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/52/</id><link href="https://blog.xcouture.cc/posts/52/" /><title>解决Excel加载项</title><updated>2026-09-11T04:22:53Z</updated><published>2026-09-11T04:22:53Z</published><category term="杂记" /><content type="html">&lt;h1 dir="auto"&gt;解决Excel加载项&lt;/h1&gt;
 &lt;p dir="auto"&gt;关于解决&lt;code class="notranslate"&gt;Office&lt;/code&gt;在&lt;code class="notranslate"&gt;Mac&lt;/code&gt;上面打开文件报错，解决方式：&lt;/p&gt;
 &lt;p dir="auto"&gt;工具-&amp;gt;Excel-&amp;gt;加载项&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/a57ec599b1dde2d09fad75620f884ff8161897d66f6174cb025f85bdbfee3792/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61737465722f696d672f494d475f323930322e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/a57ec599b1dde2d09fad75620f884ff8161897d66f6174cb025f85bdbfee3792/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61737465722f696d672f494d475f323930322e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@master/img/IMG_2902.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/118fe1a3d4b483fa4075f9ef44c361cbc93ac590826ba3243d17f5dbed038520/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61737465722f696d672f696d6167652d32303236303931313132313332353831322e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/118fe1a3d4b483fa4075f9ef44c361cbc93ac590826ba3243d17f5dbed038520/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61737465722f696d672f696d6167652d32303236303931313132313332353831322e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@master/img/image-20260911121325812.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/40bb1af103410b33a7b0-772.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="420" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/40bb1af103410b33a7b0-772.webp" width="772"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/53fd0533e9cfe3e59d8c-752.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="690" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/53fd0533e9cfe3e59d8c-752.webp" width="752"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt;去掉以后问题解决了，不会在报错了。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/51/</id><link href="https://blog.xcouture.cc/posts/51/" /><title>1000KM</title><updated>2026-08-22T16:18:40Z</updated><published>2026-08-22T16:14:49Z</published><category term="running" /><content type="html">&lt;p dir="auto"&gt; 今天跑完以后，我像往常一样停下手表，结束，保存，年初定下的目标1000公里，今天实现了。这也是我跑步以来，第一次一年时间跑了这么多公里的路程。我很开心。但真正让我感慨的，并不是“一千公里”本身，而是它背后那些普通得几乎不会被记住的日子。&lt;/p&gt;
 &lt;h2 dir="auto"&gt;一千公里，是许多个平凡日子的总和&lt;/h2&gt;
-&lt;p dir="auto"&gt; 一千公里听起来很远。可真正跑起来，它从来不是一次完成的。它被拆散在一年里的许多个清晨、傍晚和夜晚，藏在一次次五公里、十公里，以及那些状态不好、只勉强跑完几公里的训练里。有些时候天气很好，脚步轻快，跑起来仿佛毫不费力；也有些时候身体疲惫，刚出门就开始怀疑自己为什么要跑。&lt;br&gt;
+&lt;p dir="auto"&gt; 一千公里听起来很远。可真正跑起来，它从来不是一次完成的。它被拆散在一年里的许多个清晨、傍晚和夜晚，藏在一次次五公里、十公里，以及那些状态不好、只勉强跑完几公里的训练里。有些时候天气很好，脚步轻快，跑起来仿佛毫不费力；也有些时候身体疲惫，刚出门就开始怀疑自己为什么要跑。&lt;br/&gt;
  有迎着风的时候，也有淋着雨的时候；有看过日出，也有在夜色里独自跑过熟悉的街道。现在回头看，那些当时觉得普普通通的跑步记录，最终连在了一起，变成了今天的这一千公里。原来所谓的“很远”，不过是把一段段不远的路，坚持走了下去。&lt;/p&gt;
 &lt;h2 dir="auto"&gt;并不是每一次出发，都充满动力&lt;/h2&gt;
-&lt;p dir="auto"&gt; 跑到一千公里，靠的并不是每天都有强烈的热情。很多时候，我也不想出门。工作忙、天气不好、身体疲惫，或者只是单纯地想偷懒。真正困难的往往不是完成一场长跑，而是在这些时刻穿好鞋，对自己说：先出去跑一会儿。有时跑着跑着，状态慢慢就回来了；有时直到结束，依然觉得辛苦。但现在想来，那些状态不好的跑步同样重要。它们或许没有漂亮的配速，也没有值得炫耀的数据，却让我明白了一件事：&lt;br&gt;
- &lt;strong&gt;坚持不是始终热爱，而是在热情暂时消失的时候，依然愿意继续做下去。&lt;/strong&gt;&lt;br&gt;
- 当然，坚持也不等于勉强自己。累了就休息，疼了就停下来，学着听身体的声音，再在合适的时候重新出发。能够长期跑下去，比任何一次速度和距离都更加重要。&lt;br&gt;
-&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/580d1b2e5ddbeac1da4961960d825aaea3852b29eace0a414f9de865b1f991b9/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61737465722f696d672f32303236303832333030313231303335312e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/580d1b2e5ddbeac1da4961960d825aaea3852b29eace0a414f9de865b1f991b9/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61737465722f696d672f32303236303832333030313231303335312e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@master/img/20260823001210351.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt; 跑到一千公里，靠的并不是每天都有强烈的热情。很多时候，我也不想出门。工作忙、天气不好、身体疲惫，或者只是单纯地想偷懒。真正困难的往往不是完成一场长跑，而是在这些时刻穿好鞋，对自己说：先出去跑一会儿。有时跑着跑着，状态慢慢就回来了；有时直到结束，依然觉得辛苦。但现在想来，那些状态不好的跑步同样重要。它们或许没有漂亮的配速，也没有值得炫耀的数据，却让我明白了一件事：&lt;br/&gt;
+ &lt;strong&gt;坚持不是始终热爱，而是在热情暂时消失的时候，依然愿意继续做下去。&lt;/strong&gt;&lt;br/&gt;
+ 当然，坚持也不等于勉强自己。累了就休息，疼了就停下来，学着听身体的声音，再在合适的时候重新出发。能够长期跑下去，比任何一次速度和距离都更加重要。&lt;br/&gt;
+&lt;a href="https://blog.xcouture.cc/assets/images/4d184f68a24f6897c153-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1898" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/4d184f68a24f6897c153-1600.webp" width="3024"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;h2 dir="auto"&gt;一千公里，是终点，也是途中的一块路标&lt;/h2&gt;
-&lt;p dir="auto"&gt; 今天值得纪念，但它并不是跑步的终点。完成年度目标以后，我没有突然变成一个多么了不起的人。明天醒来，生活仍然照常继续；下一次跑步，也依然要从第一步开始。所以，我更愿意把这一千公里看作一块路标。它提醒我：我曾经认真地为一件事付出时间，也确实通过一次次微小的行动，抵达了自己设定的地方。&lt;br&gt;
- 这一千公里不是某一个瞬间的壮举，而是过去的我送给今天的我，一份由时间和坚持共同完成的礼物。接下来，我不急着立刻为自己增加一个更大的数字。还是想好好跑步，认真感受每一次出发，健康地跑得更久一些。&lt;br&gt;
- &lt;strong&gt;谨以此文，纪念自己年中跑过的第一个千公里。&lt;/strong&gt;&lt;br&gt;
+&lt;p dir="auto"&gt; 今天值得纪念，但它并不是跑步的终点。完成年度目标以后，我没有突然变成一个多么了不起的人。明天醒来，生活仍然照常继续；下一次跑步，也依然要从第一步开始。所以，我更愿意把这一千公里看作一块路标。它提醒我：我曾经认真地为一件事付出时间，也确实通过一次次微小的行动，抵达了自己设定的地方。&lt;br/&gt;
+ 这一千公里不是某一个瞬间的壮举，而是过去的我送给今天的我，一份由时间和坚持共同完成的礼物。接下来，我不急着立刻为自己增加一个更大的数字。还是想好好跑步，认真感受每一次出发，健康地跑得更久一些。&lt;br/&gt;
+ &lt;strong&gt;谨以此文，纪念自己年中跑过的第一个千公里。&lt;/strong&gt;&lt;br/&gt;
  也谢谢那个在许多个想要放弃的时刻，最终还是选择奔向前方的自己。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/50/</id><link href="https://blog.xcouture.cc/posts/50/" /><title>关于苹果iMessage 打字卡顿BUG</title><updated>2026-08-17T01:02:59Z</updated><published>2026-08-17T01:02:59Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt; 在黑苹果升级了26.6系统以后，iMessage非常卡，是打字都是肉眼可见的卡，然后我去网上找资料，我发现白果也是存在同样的问题，我看苹果官方给的解决方案是电脑注销换个账户，我找到的并且试验成功的解决方案就是：&lt;/p&gt;
 &lt;p dir="auto"&gt; 给iMessage里面的苹果账户退出，然后退出iMessage，然后重新登录。&lt;/p&gt;
 &lt;h4 dir="auto"&gt;想说一句，SB厨子&lt;/h4&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/49/</id><link href="https://blog.xcouture.cc/posts/49/" /><title>无糖可乐比咖啡劲大</title><updated>2026-07-31T18:13:29Z</updated><published>2026-07-31T18:13:10Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt; 凌晨两点，我躺在床上毫无困意。大概是因为晚上十一点喝了一瓶无糖可乐，没想到它的后劲居然比咖啡还大。深夜睡不着也没什么事情可做，索性记录一下今天和lanlan小朋友看的《蜘蛛侠4：崭新之日》。&lt;/p&gt;
@@ -95,9 +95,9 @@ url = &amp;quot;http://127.0.0.1:18765/mcp&amp;quot;"&gt;&lt;pre class="notransl
 &lt;p dir="auto"&gt;最近在折腾网络过程中，因为采用了&lt;code class="notranslate"&gt;mosdns&lt;/code&gt;进行分流，但是发现突然发现终端设备突然获取不到&lt;code class="notranslate"&gt;IP&lt;/code&gt;地址了，排查了好几天，才发现&lt;code class="notranslate"&gt;MosDNS&lt;/code&gt;没有轮转机,导致我软路由的内存直接溢出，然后借用&lt;code class="notranslate"&gt;codex&lt;/code&gt;写了一个删除日志的机制，摆脱内存溢出的问题。&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;p dir="auto"&gt;当前安装的日志保护脚本位于：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="/usr/sbin/mosdns-log-guard"&gt;&lt;pre class="notranslate"&gt;/usr/sbin/mosdns-log-guard&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="/usr/sbin/mosdns-log-guard" dir="auto"&gt;&lt;pre class="notranslate"&gt;/usr/sbin/mosdns-log-guard&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;内容如下：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#!/bin/sh
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="#!/bin/sh
 
 LOG_FILE=&amp;quot;${LOG_FILE:-/var/log/mosdns.log}&amp;quot;
 MAX_SIZE=&amp;quot;${MAX_SIZE:-5242880}&amp;quot;
@@ -126,7 +126,7 @@ fi
 while true; do
 	check_log
 	sleep &amp;quot;$INTERVAL&amp;quot;
-done"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#!&lt;/span&gt;/bin/sh&lt;/span&gt;
+done" dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#!&lt;/span&gt;/bin/sh&lt;/span&gt;
 
 LOG_FILE=&lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-smi"&gt;${LOG_FILE&lt;span class="pl-k"&gt;:-/&lt;/span&gt;var&lt;span class="pl-k"&gt;/&lt;/span&gt;log&lt;span class="pl-k"&gt;/&lt;/span&gt;mosdns.log}&lt;/span&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;
 MAX_SIZE=&lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-smi"&gt;${MAX_SIZE&lt;span class="pl-k"&gt;:-&lt;/span&gt;5242880}&lt;/span&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;
@@ -167,7 +167,7 @@ INTERVAL=&lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;s
 &lt;div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="/etc/init.d/mosdns-log-guard"&gt;&lt;pre class="notranslate"&gt;&lt;code class="notranslate"&gt;/etc/init.d/mosdns-log-guard
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;内容如下：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#!/bin/sh /etc/rc.common
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content='#!/bin/sh /etc/rc.common
 
 START=76
 STOP=10
@@ -177,11 +177,11 @@ PROG=/usr/sbin/mosdns-log-guard
 
 start_service() {
 	procd_open_instance
-	procd_set_param command &amp;quot;$PROG&amp;quot;
+	procd_set_param command "$PROG"
 	procd_set_param respawn 3600 5 5
-	procd_set_param file &amp;quot;$PROG&amp;quot;
+	procd_set_param file "$PROG"
 	procd_close_instance
-}"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#!&lt;/span&gt;/bin/sh /etc/rc.common&lt;/span&gt;
+}' dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#!&lt;/span&gt;/bin/sh /etc/rc.common&lt;/span&gt;
 
 START=76
 STOP=10
@@ -197,15 +197,15 @@ PROG=/usr/sbin/mosdns-log-guard
 	procd_close_instance
 }&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;手动检查一次可以运行：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="/usr/sbin/mosdns-log-guard --once"&gt;&lt;pre class="notranslate"&gt;/usr/sbin/mosdns-log-guard --once&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="/usr/sbin/mosdns-log-guard --once" dir="auto"&gt;&lt;pre class="notranslate"&gt;/usr/sbin/mosdns-log-guard --once&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;查看服务状态：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="ubus call service list '{&amp;quot;name&amp;quot;:&amp;quot;mosdns-log-guard&amp;quot;}'"&gt;&lt;pre class="notranslate"&gt;ubus call service list &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;'&lt;/span&gt;{"name":"mosdns-log-guard"}&lt;span class="pl-pds"&gt;'&lt;/span&gt;&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="ubus call service list '{&amp;quot;name&amp;quot;:&amp;quot;mosdns-log-guard&amp;quot;}'" dir="auto"&gt;&lt;pre class="notranslate"&gt;ubus call service list &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;'&lt;/span&gt;{"name":"mosdns-log-guard"}&lt;span class="pl-pds"&gt;'&lt;/span&gt;&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;查看是否开机启用：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="/etc/init.d/mosdns-log-guard enabled"&gt;&lt;pre class="notranslate"&gt;/etc/init.d/mosdns-log-guard enabled&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="/etc/init.d/mosdns-log-guard enabled" dir="auto"&gt;&lt;pre class="notranslate"&gt;/etc/init.d/mosdns-log-guard enabled&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;查看保护服务产生的系统日志：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="logread | grep mosdns-log-guard"&gt;&lt;pre class="notranslate"&gt;logread &lt;span class="pl-k"&gt;|&lt;/span&gt; grep mosdns-log-guard&lt;/pre&gt;&lt;/div&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/46/</id><link href="https://blog.xcouture.cc/posts/46/" /><title>万象输入方案配置</title><updated>2026-07-07T02:26:07Z</updated><published>2026-07-07T02:26:07Z</published><category term="杂记" /><content type="html">&lt;h3 dir="auto"&gt;1.配置文件&lt;/h3&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="logread | grep mosdns-log-guard" dir="auto"&gt;&lt;pre class="notranslate"&gt;logread &lt;span class="pl-k"&gt;|&lt;/span&gt; grep mosdns-log-guard&lt;/pre&gt;&lt;/div&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/46/</id><link href="https://blog.xcouture.cc/posts/46/" /><title>万象输入方案配置</title><updated>2026-07-07T02:26:07Z</updated><published>2026-07-07T02:26:07Z</published><category term="杂记" /><content type="html">&lt;h3 dir="auto"&gt;1.配置文件&lt;/h3&gt;
 &lt;p dir="auto"&gt;自定义配置文件新建&lt;code class="notranslate"&gt;wanxiang.custom.yaml&lt;/code&gt;&lt;/p&gt;
-&lt;div class="highlight highlight-source-yaml notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 万象拼音个人配置
+&lt;div class="highlight highlight-source-yaml notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="# 万象拼音个人配置
 # 用途：整理根目录 wanxiang.custom.yaml，适合 Mac 与 Hamster3 同步使用。
 #
 # 说明：
@@ -240,7 +240,7 @@ patch:
   recognizer/patterns/add_user_dict: &amp;quot;^``[A-Za-z/`']*$&amp;quot;
   user_dict_set/enable_user_dict: true
   add_user_dict/enable_user_dict: true
-  add_user_dict/enable_auto_phrase: true"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 万象拼音个人配置&lt;/span&gt;
+  add_user_dict/enable_auto_phrase: true" dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 万象拼音个人配置&lt;/span&gt;
 &lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 用途：整理根目录 wanxiang.custom.yaml，适合 Mac 与 Hamster3 同步使用。&lt;/span&gt;
 &lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt;&lt;/span&gt;
 &lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 说明：&lt;/span&gt;
@@ -279,7 +279,7 @@ patch:
 &lt;p dir="auto"&gt;新建配置个人自定义短语文件&lt;code class="notranslate"&gt;custom_phrase_personal.txt&lt;/code&gt;&lt;/p&gt;
 &lt;h3 dir="auto"&gt;2.同步方案&lt;/h3&gt;
 &lt;p dir="auto"&gt;采取的是&lt;code class="notranslate"&gt;iCloud&lt;/code&gt;同步方案，同步&lt;code class="notranslate"&gt;sync&lt;/code&gt;里面进行配置,最终同步效果如下&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/94aef99bc03ea0f67bf2fd96516c5be44b9a026ba015ab448316b34b044d2d1a/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61737465722f696d672f696d6167652d32303236303730373130323032343231352e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/94aef99bc03ea0f67bf2fd96516c5be44b9a026ba015ab448316b34b044d2d1a/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61737465722f696d672f696d6167652d32303236303730373130323032343231352e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@master/img/image-20260707102024215.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/45/</id><link href="https://blog.xcouture.cc/posts/45/" /><title>博客优化</title><updated>2026-07-05T11:32:55Z</updated><published>2026-07-05T11:32:55Z</published><category term="总结" /><content type="html">&lt;blockquote&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/1bfa4476a102f4b56bd9-1400.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="336" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/1bfa4476a102f4b56bd9-1400.webp" width="1400"/&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/45/</id><link href="https://blog.xcouture.cc/posts/45/" /><title>博客优化</title><updated>2026-07-05T11:32:55Z</updated><published>2026-07-05T11:32:55Z</published><category term="总结" /><content type="html">&lt;blockquote&gt;
 &lt;p dir="auto"&gt;好久没有写博客了，自己的博客功能和显示还是有点问题，刚好借助AI给优化了一下&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;h2 dir="auto"&gt;前端展示优化&lt;/h2&gt;
@@ -368,19 +368,18 @@ patch:
 &lt;/li&gt;
 &lt;li&gt;
 &lt;p dir="auto"&gt;友链评论格式：&lt;/p&gt;
-&lt;div class="highlight highlight-text-md notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="名字：朋友博客名
+&lt;div class="highlight highlight-text-md notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="名字：朋友博客名
 链接：https://example.com
-描述：一句话介绍这个博客"&gt;&lt;pre class="notranslate"&gt;名字：朋友博客名
+描述：一句话介绍这个博客" dir="auto"&gt;&lt;pre class="notranslate"&gt;名字：朋友博客名
 链接：&lt;span class="pl-corl"&gt;https://example.com&lt;/span&gt;
 描述：一句话介绍这个博客&lt;/pre&gt;&lt;/div&gt;
 &lt;/li&gt;
 &lt;/ul&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/44/</id><link href="https://blog.xcouture.cc/posts/44/" /><title>友链</title><updated>2026-07-05T13:19:06Z</updated><published>2026-07-04T15:29:13Z</published><category term="友链" /><content type="html">&lt;p dir="auto"&gt;如果你想交换友链，请按下面格式评论；我点 ❤️ 后会自动收录。&lt;/p&gt;
-&lt;p dir="auto"&gt;名字：你的博客名&lt;br&gt;
-链接：&lt;a href="https://example.com" rel="nofollow"&gt;https://example.com&lt;/a&gt;&lt;br&gt;
+&lt;p dir="auto"&gt;名字：你的博客名&lt;br/&gt;
+链接：&lt;a href="https://example.com" rel="nofollow"&gt;https://example.com&lt;/a&gt;&lt;br/&gt;
 描述：一句话介绍你的博客&lt;/p&gt;
-&lt;hr&gt;
+&lt;hr/&gt;
 &lt;h2 dir="auto"&gt;已收录&lt;/h2&gt;
-
 &lt;markdown-accessiblity-table&gt;&lt;table role="table"&gt;
 &lt;thead&gt;
 &lt;tr&gt;
@@ -403,20 +402,20 @@ patch:
 &lt;/tbody&gt;
 &lt;/table&gt;&lt;/markdown-accessiblity-table&gt;
 </content></entry><entry><id>https://blog.xcouture.cc/posts/40/</id><link href="https://blog.xcouture.cc/posts/40/" /><title>Hermes 踩坑</title><updated>2026-05-28T06:27:57Z</updated><published>2026-05-28T06:27:36Z</published><category term="Agent" /><content type="html">&lt;p dir="auto"&gt;连续对话提示：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="Error: Session continuation requires API key authentication. Configure API_SERVER_KEY to enable this feature."&gt;&lt;pre class="notranslate"&gt;Error: Session continuation requires API key authentication. Configure API_SERVER_KEY to &lt;span class="pl-c1"&gt;enable&lt;/span&gt; this feature.&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Error: Session continuation requires API key authentication. Configure API_SERVER_KEY to enable this feature." dir="auto"&gt;&lt;pre class="notranslate"&gt;Error: Session continuation requires API key authentication. Configure API_SERVER_KEY to &lt;span class="pl-c1"&gt;enable&lt;/span&gt; this feature.&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;解决方式：&lt;/p&gt;
 &lt;p dir="auto"&gt;在Hermes的环境变量中需要添加两条配置文件&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 路径
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="# 路径
 .hermes/.env
 
 API_SERVER_ENABLED=true
-API_SERVER_KEY=你自己设置的密钥 # 最好是8为数字字符"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 路径&lt;/span&gt;
+API_SERVER_KEY=你自己设置的密钥 # 最好是8为数字字符" dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 路径&lt;/span&gt;
 .hermes/.env
 
 API_SERVER_ENABLED=true
 API_SERVER_KEY=你自己设置的密钥 &lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 最好是8为数字字符&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;然后重启网关，如果有桌面端就重启桌面端&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="hermes gateway restart"&gt;&lt;pre class="notranslate"&gt;hermes gateway restart&lt;/pre&gt;&lt;/div&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/39/</id><link href="https://blog.xcouture.cc/posts/39/" /><title>深夜流水账：长跑、网络折腾与AI时代的胡思乱想写点东西</title><updated>2026-05-18T17:02:51Z</updated><published>2026-05-18T17:02:24Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt;晚上跑了10 公里，最近积压的事情有点多，躺在床上脑子里也跟着胡思乱想，睡不着。&lt;/p&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="hermes gateway restart" dir="auto"&gt;&lt;pre class="notranslate"&gt;hermes gateway restart&lt;/pre&gt;&lt;/div&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/39/</id><link href="https://blog.xcouture.cc/posts/39/" /><title>深夜流水账：长跑、网络折腾与AI时代的胡思乱想写点东西</title><updated>2026-05-18T17:02:51Z</updated><published>2026-05-18T17:02:24Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt;晚上跑了10 公里，最近积压的事情有点多，躺在床上脑子里也跟着胡思乱想，睡不着。&lt;/p&gt;
 &lt;p dir="auto"&gt;深夜十二点半，一个人坐在电脑前敲下这些文字，其实我也不知道自己究竟想写些什么，全当是给大脑做一次碎片清理。&lt;/p&gt;
 &lt;h2 dir="auto"&gt;周末的“网络考古”与 AI 工具横评&lt;/h2&gt;
 &lt;p dir="auto"&gt;这周六日，我把大把时间耗在了折腾家里网络上，主要是为了彻底解决 &lt;strong&gt;DNS 泄露&lt;/strong&gt;的问题。&lt;/p&gt;
@@ -436,17 +435,17 @@ API_SERVER_KEY=你自己设置的密钥 &lt;span class="pl-c"&gt;&lt;span class=
 &lt;p dir="auto"&gt;现在脑子其实不想思考任何事了，只想睡觉。&lt;/p&gt;
 &lt;p dir="auto"&gt;事实证明，&lt;strong&gt;深夜真的不能跑长距离&lt;/strong&gt;，多巴胺分泌过盛导致现在整个人处于一种诡异的亢奋状态。我已经能提前预想到明天自己靠黑咖啡疯狂续命的惨状了。&lt;/p&gt;
 &lt;p dir="auto"&gt;稀里糊涂写了一堆，碎碎念结束。&lt;/p&gt;
-&lt;p dir="auto"&gt;关机，睡觉。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/38/</id><link href="https://blog.xcouture.cc/posts/38/" /><title>跑步首次“站台”</title><updated>2026-05-07T12:39:49Z</updated><published>2026-05-07T12:39:49Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt; 人生中第一次“站台”，竟然是以这种方式实现的。&lt;br&gt;
- 单位组织的迷你马拉松，全程3.91公里。开赛前压根没想过能拿名次，毕竟和正值体力巅峰的学生们同场竞技，感觉没有胜算。&lt;br&gt;
+&lt;p dir="auto"&gt;关机，睡觉。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/38/</id><link href="https://blog.xcouture.cc/posts/38/" /><title>跑步首次“站台”</title><updated>2026-05-07T12:39:49Z</updated><published>2026-05-07T12:39:49Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt; 人生中第一次“站台”，竟然是以这种方式实现的。&lt;br/&gt;
+ 单位组织的迷你马拉松，全程3.91公里。开赛前压根没想过能拿名次，毕竟和正值体力巅峰的学生们同场竞技，感觉没有胜算。&lt;br/&gt;
  最后以18分17秒完赛，摘得其他组亚军。总排名26哈哈，唯一的遗憾是前半程冲得太猛，不小心当了回“兔子”，给别人做了“嫁衣”。哈哈，菜就多练，没有白练，去年我都还是垫底的水平，不过，能在奔跑中感受这份单纯的快乐，看身体突破预期的极限，这远比名次更有意思。重在参与，这种惊喜的感觉确实很棒！&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/c83c773a41ba4f7b7e096b8a07de76a82e47dbdc5811a0644ffccc0f5d0baa96/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f32303236303530373230333434343634362e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/c83c773a41ba4f7b7e096b8a07de76a82e47dbdc5811a0644ffccc0f5d0baa96/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f32303236303530373230333434343634362e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/20260507203444646.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/37/</id><link href="https://blog.xcouture.cc/posts/37/" /><title>南京</title><updated>2026-05-05T09:05:21Z</updated><published>2026-05-05T08:58:53Z</published><category term="杂记" /><content type="html">&lt;blockquote&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/224f3b0c7cf5626b7b0d-976.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="2048" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/224f3b0c7cf5626b7b0d-976.webp" width="976"/&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/37/</id><link href="https://blog.xcouture.cc/posts/37/" /><title>南京</title><updated>2026-05-05T09:05:21Z</updated><published>2026-05-05T08:58:53Z</published><category term="杂记" /><content type="html">&lt;blockquote&gt;
 &lt;p dir="auto"&gt;一座南京城，半个民国史。&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;p dir="auto"&gt; 在来到南京之前，这句话对我而言只是书本上的一个注脚。没曾想，这次因为培训的机会，我竟能在南京深深刻刻地待上一周。&lt;/p&gt;
 &lt;h4 dir="auto"&gt;1. 南京，是另一种底色&lt;/h4&gt;
 &lt;p dir="auto"&gt; 同样是南方的名城，南京给我的感觉与杭州截然不同。如果说杭州是丝绸般的精致与柔和，那么南京则像是一块历经风霜却依然温润的古玉。&lt;/p&gt;
 &lt;p dir="auto"&gt;走在街头，最先映入眼帘的是那醒目的&lt;strong&gt;黄色出租车&lt;/strong&gt;，穿梭在城市的大街小巷。而路两旁遮天蔽日的&lt;strong&gt;梧桐树&lt;/strong&gt;，则是这座城市最坚韧的脊梁。这些梧桐不仅仅是风景，它们像是某种历史的守望者，默默注视着这座城市的往昔与今朝。&lt;/p&gt;
-&lt;div align="center" dir="auto"&gt;   &lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/e7c54b9fb506000a99b107dbc41e4eb39462ce5b1d0e34c450b6af1a9f051f42/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f44444341324442322d434644462d343932332d383334412d4535364135364434423033315f315f3130355f632e6a706567"&gt;&lt;img src="https://camo.githubusercontent.com/e7c54b9fb506000a99b107dbc41e4eb39462ce5b1d0e34c450b6af1a9f051f42/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f44444341324442322d434644462d343932332d383334412d4535364135364434423033315f315f3130355f632e6a706567" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/DDCA2DB2-CFDF-4923-834A-E56A56D4B031_1_105_c.jpeg" style="max-width: 100%;"&gt;&lt;/a&gt; &lt;/div&gt;
+&lt;div align="center" dir="auto"&gt; &lt;a href="https://blog.xcouture.cc/assets/images/3b972f196a16de857aa4-1024.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img decoding="async" height="768" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/3b972f196a16de857aa4-1024.webp" width="1024"/&gt;&lt;/a&gt; &lt;/div&gt;
 &lt;h4 dir="auto"&gt;2. 穿行在时光的缝隙里&lt;/h4&gt;
 &lt;p dir="auto"&gt; 这一周的闲暇时光，我几乎都交给了那些带有厚重标签的地标：&lt;/p&gt;
 &lt;ul dir="auto"&gt;
@@ -455,16 +454,16 @@ API_SERVER_KEY=你自己设置的密钥 &lt;span class="pl-c"&gt;&lt;span class=
 &lt;li&gt;&lt;strong&gt;秦淮河与夫子庙&lt;/strong&gt;：当夜色降临，灯火摇曳的秦淮河才真正显露出了它金粉之地的温柔。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p dir="auto"&gt; 遗憾总是有的，因为行程关系，还有许多想去的地方未能成行。但正如人们常说的，留一点遗憾，是为了下一次更好的相逢。&lt;/p&gt;
-&lt;div align="center" dir="auto"&gt;   &lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/a39b8d7a93e589f87ae981c94968facdcdff24f21b5b70637d26a73d149d7252/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f30423742454335392d303045452d343742462d393036342d3445313139314243333637345f315f3130355f632d32303236303530353136343231383538392d32303236303530353136343434363532392e6a706567"&gt;&lt;img src="https://camo.githubusercontent.com/a39b8d7a93e589f87ae981c94968facdcdff24f21b5b70637d26a73d149d7252/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f30423742454335392d303045452d343742462d393036342d3445313139314243333637345f315f3130355f632d32303236303530353136343231383538392d32303236303530353136343434363532392e6a706567" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/0B7BEC59-00EE-47BF-9064-4E1191BC3674_1_105_c-20260505164218589-20260505164446529.jpeg" style="max-width: 100%;"&gt;&lt;/a&gt; &lt;/div&gt;
+&lt;div align="center" dir="auto"&gt; &lt;a href="https://blog.xcouture.cc/assets/images/19dab5e3a948c1b3498b-1024.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img decoding="async" height="768" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/19dab5e3a948c1b3498b-1024.webp" width="1024"/&gt;&lt;/a&gt; &lt;/div&gt;
 &lt;h4 dir="auto"&gt;3. 玄武湖：一场“梧桐雪”里的奔跑&lt;/h4&gt;
 &lt;p dir="auto"&gt; 作为一名跑者，每到一个城市，用双脚去丈量它的土地似乎成了我的仪式感。南京的跑步胜地，自然不能错过。&lt;/p&gt;
 &lt;p dir="auto"&gt;在&lt;strong&gt;玄武湖&lt;/strong&gt;畔跑了一圈十公里，那种体验极其奇妙。恰逢这个季节，南京的梧桐絮漫天飞舞。跑在湖边，那些飞絮扑面而来，视觉上美得像是在下一场鹅毛大雪，虽然呼吸间有些小麻烦，但那种身处画中的沉浸感，让这十公里跑得心旷神怡。&lt;/p&gt;
-&lt;div align="center" dir="auto"&gt;   &lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/b88779e0c42364949cdcdba8991dc7f016be30e365b779e4cfdb5bf5d81406f4/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f32303236303530353136343731313931352e6a706567"&gt;&lt;img src="https://camo.githubusercontent.com/b88779e0c42364949cdcdba8991dc7f016be30e365b779e4cfdb5bf5d81406f4/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f32303236303530353136343731313931352e6a706567" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/20260505164711915.jpeg" style="max-width: 100%;"&gt;&lt;/a&gt; &lt;/div&gt;
-&lt;div align="center" dir="auto"&gt;   &lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/52d7da45478e0eea054a43257f7091c1aac303bc44f101175a8e9676292fc8be/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f32303236303530353137303434333336322e6a706567"&gt;&lt;img src="https://camo.githubusercontent.com/52d7da45478e0eea054a43257f7091c1aac303bc44f101175a8e9676292fc8be/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f32303236303530353137303434333336322e6a706567" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/20260505170443362.jpeg" style="max-width: 100%;"&gt;&lt;/a&gt; &lt;/div&gt;
+&lt;div align="center" dir="auto"&gt; &lt;a href="https://blog.xcouture.cc/assets/images/8b8965dba47fe35348c9-1024.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img decoding="async" height="768" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/8b8965dba47fe35348c9-1024.webp" width="1024"/&gt;&lt;/a&gt; &lt;/div&gt;
+&lt;div align="center" dir="auto"&gt; &lt;a href="https://blog.xcouture.cc/assets/images/d0e3de1362611d87ab74-601.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img decoding="async" height="1306" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/d0e3de1362611d87ab74-601.webp" width="601"/&gt;&lt;/a&gt; &lt;/div&gt;
 &lt;h4 dir="auto"&gt;4. “再见”南京&lt;/h4&gt;
 &lt;p dir="auto"&gt; 南京是一座值得细细品味的城市。它有它的不紧不慢，有它特有的风景线。这一周的停留只是惊鸿一瞥，那些没能走完的路，没能看全的景，我们下次见。&lt;/p&gt;
-&lt;div align="center" dir="auto"&gt;   &lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/c47219eb7760248ad1bd7f31ef09a4f1c79a5ef40159ed5275bfd2c16ddd9237/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f32303236303530353136343932343330342e6a706567"&gt;&lt;img src="https://camo.githubusercontent.com/c47219eb7760248ad1bd7f31ef09a4f1c79a5ef40159ed5275bfd2c16ddd9237/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f32303236303530353136343932343330342e6a706567" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/20260505164924304.jpeg" style="max-width: 100%;"&gt;&lt;/a&gt; &lt;/div&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/36/</id><link href="https://blog.xcouture.cc/posts/36/" /><title>Garmin网页批量删除活动</title><updated>2026-03-31T13:05:45Z</updated><published>2026-03-31T13:04:26Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt; 在浏览器控制台里面粘贴进去，前提是已经登录好了connect网页版本。&lt;/p&gt;
-&lt;div class="highlight highlight-source-js notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="// v0.30 2025-11-18 (China CN Version Modified)
+&lt;div align="center" dir="auto"&gt; &lt;a href="https://blog.xcouture.cc/assets/images/9ef125a20d4ef588927d-1024.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img decoding="async" height="768" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/9ef125a20d4ef588927d-1024.webp" width="1024"/&gt;&lt;/a&gt; &lt;/div&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/36/</id><link href="https://blog.xcouture.cc/posts/36/" /><title>Garmin网页批量删除活动</title><updated>2026-03-31T13:05:45Z</updated><published>2026-03-31T13:04:26Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt; 在浏览器控制台里面粘贴进去，前提是已经登录好了connect网页版本。&lt;/p&gt;
+&lt;div class="highlight highlight-source-js notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="// v0.30 2025-11-18 (China CN Version Modified)
 (function() {
     'use strict';
 
@@ -573,7 +572,7 @@ API_SERVER_KEY=你自己设置的密钥 &lt;span class="pl-c"&gt;&lt;span class=
 
     console.log(&amp;quot;%c✅ 佳明国服专用版脚本加载完毕！&amp;quot;, &amp;quot;color: #32CD32; font-size: 16px; font-weight: bold;&amp;quot;);
     console.log(&amp;quot;使用示例: connectActivities('show', { before: '2026-01-01' });&amp;quot;);
-})();"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;// v0.30 2025-11-18 (China CN Version Modified)&lt;/span&gt;
+})();" dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;// v0.30 2025-11-18 (China CN Version Modified)&lt;/span&gt;
 &lt;span class="pl-kos"&gt;(&lt;/span&gt;&lt;span class="pl-k"&gt;function&lt;/span&gt;&lt;span class="pl-kos"&gt;(&lt;/span&gt;&lt;span class="pl-kos"&gt;)&lt;/span&gt; &lt;span class="pl-kos"&gt;{&lt;/span&gt;
     &lt;span class="pl-s"&gt;'use strict'&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt;
 
@@ -683,20 +682,20 @@ API_SERVER_KEY=你自己设置的密钥 &lt;span class="pl-c"&gt;&lt;span class=
     &lt;span class="pl-smi"&gt;console&lt;/span&gt;&lt;span class="pl-kos"&gt;.&lt;/span&gt;&lt;span class="pl-en"&gt;log&lt;/span&gt;&lt;span class="pl-kos"&gt;(&lt;/span&gt;&lt;span class="pl-s"&gt;"%c✅ 佳明国服专用版脚本加载完毕！"&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt; &lt;span class="pl-s"&gt;"color: #32CD32; font-size: 16px; font-weight: bold;"&lt;/span&gt;&lt;span class="pl-kos"&gt;)&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt;
     &lt;span class="pl-smi"&gt;console&lt;/span&gt;&lt;span class="pl-kos"&gt;.&lt;/span&gt;&lt;span class="pl-en"&gt;log&lt;/span&gt;&lt;span class="pl-kos"&gt;(&lt;/span&gt;&lt;span class="pl-s"&gt;"使用示例: connectActivities('show', { before: '2026-01-01' });"&lt;/span&gt;&lt;span class="pl-kos"&gt;)&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt;
 &lt;span class="pl-kos"&gt;}&lt;/span&gt;&lt;span class="pl-kos"&gt;)&lt;/span&gt;&lt;span class="pl-kos"&gt;(&lt;/span&gt;&lt;span class="pl-kos"&gt;)&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;div class="highlight highlight-source-js notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="window.confirm = function() { return true; }; // 自动确认删除"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-smi"&gt;window&lt;/span&gt;&lt;span class="pl-kos"&gt;.&lt;/span&gt;&lt;span class="pl-en"&gt;confirm&lt;/span&gt; &lt;span class="pl-c1"&gt;=&lt;/span&gt; &lt;span class="pl-k"&gt;function&lt;/span&gt;&lt;span class="pl-kos"&gt;(&lt;/span&gt;&lt;span class="pl-kos"&gt;)&lt;/span&gt; &lt;span class="pl-kos"&gt;{&lt;/span&gt; &lt;span class="pl-k"&gt;return&lt;/span&gt; &lt;span class="pl-c1"&gt;true&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt; &lt;span class="pl-kos"&gt;}&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt; &lt;span class="pl-c"&gt;// 自动确认删除&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;div class="highlight highlight-source-js notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="connectActivities(&amp;quot;delete&amp;quot;, { before: &amp;quot;2026-01-29&amp;quot; }); // 示例 2026年1月29日年之前的数据"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-en"&gt;connectActivities&lt;/span&gt;&lt;span class="pl-kos"&gt;(&lt;/span&gt;&lt;span class="pl-s"&gt;"delete"&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt; &lt;span class="pl-kos"&gt;{&lt;/span&gt; &lt;span class="pl-c1"&gt;before&lt;/span&gt;: &lt;span class="pl-s"&gt;"2026-01-29"&lt;/span&gt; &lt;span class="pl-kos"&gt;}&lt;/span&gt;&lt;span class="pl-kos"&gt;)&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt; &lt;span class="pl-c"&gt;// 示例 2026年1月29日年之前的数据&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/35/</id><link href="https://blog.xcouture.cc/posts/35/" /><title>OpenClash+Mosdns+AdGuard+Atrust网络全打通</title><updated>2026-03-08T07:21:15Z</updated><published>2026-03-08T07:21:15Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt; 因为自己的种种需求，所以产生了这个想法，在家实现内外网都是自由，而且不需要挂VPN软件，这个想法终于在经过自己不断折腾，终于落地了。&lt;/p&gt;
+&lt;div class="highlight highlight-source-js notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="window.confirm = function() { return true; }; // 自动确认删除" dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-smi"&gt;window&lt;/span&gt;&lt;span class="pl-kos"&gt;.&lt;/span&gt;&lt;span class="pl-en"&gt;confirm&lt;/span&gt; &lt;span class="pl-c1"&gt;=&lt;/span&gt; &lt;span class="pl-k"&gt;function&lt;/span&gt;&lt;span class="pl-kos"&gt;(&lt;/span&gt;&lt;span class="pl-kos"&gt;)&lt;/span&gt; &lt;span class="pl-kos"&gt;{&lt;/span&gt; &lt;span class="pl-k"&gt;return&lt;/span&gt; &lt;span class="pl-c1"&gt;true&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt; &lt;span class="pl-kos"&gt;}&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt; &lt;span class="pl-c"&gt;// 自动确认删除&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-js notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content='connectActivities("delete", { before: "2026-01-29" }); // 示例 2026年1月29日年之前的数据' dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-en"&gt;connectActivities&lt;/span&gt;&lt;span class="pl-kos"&gt;(&lt;/span&gt;&lt;span class="pl-s"&gt;"delete"&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt; &lt;span class="pl-kos"&gt;{&lt;/span&gt; &lt;span class="pl-c1"&gt;before&lt;/span&gt;: &lt;span class="pl-s"&gt;"2026-01-29"&lt;/span&gt; &lt;span class="pl-kos"&gt;}&lt;/span&gt;&lt;span class="pl-kos"&gt;)&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt; &lt;span class="pl-c"&gt;// 示例 2026年1月29日年之前的数据&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/35/</id><link href="https://blog.xcouture.cc/posts/35/" /><title>OpenClash+Mosdns+AdGuard+Atrust网络全打通</title><updated>2026-03-08T07:21:15Z</updated><published>2026-03-08T07:21:15Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt; 因为自己的种种需求，所以产生了这个想法，在家实现内外网都是自由，而且不需要挂VPN软件，这个想法终于在经过自己不断折腾，终于落地了。&lt;/p&gt;
 &lt;p dir="auto"&gt; 基础操作就不说，怎么安装插件也不说，这些都是可以自行GitHub上面就可以的，都是开源的，主要是说一下自己的配置：&lt;/p&gt;
 &lt;h3 dir="auto"&gt;OpenClash&lt;/h3&gt;
 &lt;p dir="auto"&gt;运行模式肯定是tun模式，我个人也比较推荐这个模式&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/88cd926964ff5a032b18bb903144e02311df17ba2abef14c95d6d94907a430df/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383134343930373839372e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/88cd926964ff5a032b18bb903144e02311df17ba2abef14c95d6d94907a430df/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383134343930373839372e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20260308144907897.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/5bcd2d8f633261ae5bf5-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1402" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/5bcd2d8f633261ae5bf5-1600.webp" width="2470"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; 本地DNS劫持选择禁用&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/02115669212f6552ed43b080d386df17bd5ebb9fc3385a7343a39e0f894749e5/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383134353030393631382e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/02115669212f6552ed43b080d386df17bd5ebb9fc3385a7343a39e0f894749e5/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383134353030393631382e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20260308145009618.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/98f378c525fa51ba15cd-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1260" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/98f378c525fa51ba15cd-1600.webp" width="2170"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; 覆写设置里面就是自定义dns上游服务器勾选上，Nameserve和Fallback都是 127.0.0.1 端口号是你的mosdns端口号，我是默认5335，取决于你自己的设置。&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/696e6041213124be12616689156b87ab20ab2c13e73f18ee6de2bc8ed250d39f/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383134353632353533372e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/696e6041213124be12616689156b87ab20ab2c13e73f18ee6de2bc8ed250d39f/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383134353632353533372e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20260308145625537.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/a0f81676a37a90971c68-1499.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="2560" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/a0f81676a37a90971c68-1499.webp" width="1499"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; OpenClash的设置到这里基本差不多，订阅自行导入，这里不做过多赘述。&lt;/p&gt;
 &lt;h3 dir="auto"&gt;MosDns&lt;/h3&gt;
 &lt;p dir="auto"&gt; 我的建议是大家直接根据自己的需求配置，用AI进行补充调整，下面我的配置也只是仅供参考，因为我加了学校的内网配置，以及我的订阅代理代理需要解析，进行调整，否则tls加密无法解析到。&lt;/p&gt;
-&lt;div class="highlight highlight-source-yaml notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="log:
+&lt;div class="highlight highlight-source-yaml notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content='log:
   level: info
   file: /var/log/mosdns.log
 
@@ -710,55 +709,55 @@ plugins:
   - tag: zjjs_domain
     type: domain_set
     args:
-      files: [&amp;quot;/etc/mosdns/rule/zjjs_domain.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/zjjs_domain.txt"]
   - tag: geosite_cn
     type: domain_set
     args:
-      files: [&amp;quot;/var/mosdns/geosite_cn.txt&amp;quot;]
+      files: ["/var/mosdns/geosite_cn.txt"]
   - tag: geoip_cn
     type: ip_set
     args:
-      files: [&amp;quot;/var/mosdns/geoip_cn.txt&amp;quot;]
+      files: ["/var/mosdns/geoip_cn.txt"]
   - tag: geosite_apple
     type: domain_set
     args:
-      files: [&amp;quot;/var/mosdns/geosite_apple.txt&amp;quot;]
+      files: ["/var/mosdns/geosite_apple.txt"]
   - tag: geosite_no_cn
     type: domain_set
     args:
-      files: [&amp;quot;/var/mosdns/geosite_geolocation-!cn.txt&amp;quot;]
+      files: ["/var/mosdns/geosite_geolocation-!cn.txt"]
   - tag: whitelist
     type: domain_set
     args:
-      files: [&amp;quot;/etc/mosdns/rule/whitelist.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/whitelist.txt"]
   - tag: blocklist
     type: domain_set
     args:
-      files: [&amp;quot;/etc/mosdns/rule/blocklist.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/blocklist.txt"]
   - tag: greylist
     type: domain_set
     args:
-      files: [&amp;quot;/etc/mosdns/rule/greylist.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/greylist.txt"]
   - tag: ddnslist
     type: domain_set
     args:
-      files: [&amp;quot;/etc/mosdns/rule/ddnslist.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/ddnslist.txt"]
   - tag: hosts
     type: hosts
     args:
-      files: [&amp;quot;/etc/mosdns/rule/hosts.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/hosts.txt"]
   - tag: redirect
     type: redirect
     args:
-      files: [&amp;quot;/etc/mosdns/rule/redirect.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/redirect.txt"]
   - tag: adlist
     type: domain_set
     args:
-      files: [&amp;quot;/etc/mosdns/rule/disable-ads.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/disable-ads.txt"]
   - tag: local_ptr
     type: domain_set
     args:
-      files: [&amp;quot;/etc/mosdns/rule/local-ptr.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/local-ptr.txt"]
   - tag: stream_media
     type: domain_set
     args:
@@ -770,11 +769,11 @@ plugins:
   - tag: cloudflare_cidr
     type: ip_set
     args:
-      files: [&amp;quot;/etc/mosdns/rule/cloudflare-cidr.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/cloudflare-cidr.txt"]
   - tag: proxy_node_domain
     type: domain_set
     args:
-      files: [&amp;quot;/etc/mosdns/rule/proxy_nodes.txt&amp;quot;]
+      files: ["/etc/mosdns/rule/proxy_nodes.txt"]
 
   # --- 2. 缓存与转发插件 ---
   - tag: lazy_cache
@@ -791,8 +790,8 @@ plugins:
     args:
       concurrent: 1
       upstreams:
-        - addr: &amp;quot;tcp://10.10.1.236:53&amp;quot;
-          socks5: &amp;quot;127.0.0.1:1080&amp;quot;
+        - addr: "tcp://10.10.1.236:53"
+          socks5: "127.0.0.1:1080"
 
   # 国内转发：含纯 IP 引导破解 TLS 超时
   - tag: forward_local
@@ -812,9 +811,9 @@ plugins:
     args:
       concurrent: 1
       upstreams:
-        - addr: &amp;quot;https://dns.google/dns-query&amp;quot;
-          bootstrap: &amp;quot;8.8.8.8&amp;quot;
-          socks5: &amp;quot;127.0.0.1:7891&amp;quot;
+        - addr: "https://dns.google/dns-query"
+          bootstrap: "8.8.8.8"
+          socks5: "127.0.0.1:7891"
 
   # --- 3. 响应处理序列 ---
   - tag: modify_ttl
@@ -841,8 +840,8 @@ plugins:
 
       # 缓存逻辑
       - matches:
-          - &amp;quot;!qname $blocklist&amp;quot;
-          - &amp;quot;!qname $adlist&amp;quot;
+          - "!qname $blocklist"
+          - "!qname $adlist"
         exec: $lazy_cache
       - exec: jump has_resp_sequence
 
@@ -863,12 +862,12 @@ plugins:
     type: udp_server
     args:
       entry: main_sequence
-      listen: &amp;quot;:5335&amp;quot;
+      listen: ":5335"
   - tag: tcp_server
     type: tcp_server
     args:
       entry: main_sequence
-      listen: &amp;quot;:5335&amp;quot;"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-ent"&gt;log&lt;/span&gt;:
+      listen: ":5335"' dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-ent"&gt;log&lt;/span&gt;:
   &lt;span class="pl-ent"&gt;level&lt;/span&gt;: &lt;span class="pl-s"&gt;info&lt;/span&gt;
   &lt;span class="pl-ent"&gt;file&lt;/span&gt;: &lt;span class="pl-s"&gt;/var/log/mosdns.log&lt;/span&gt;
 
@@ -1042,19 +1041,19 @@ plugins:
       &lt;span class="pl-ent"&gt;entry&lt;/span&gt;: &lt;span class="pl-s"&gt;main_sequence&lt;/span&gt;
       &lt;span class="pl-ent"&gt;listen&lt;/span&gt;: &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;:5335&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt; 设置具体如下：&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/afcf66f2c6f81d41a67fb08c1701326f84b5dd388875a1581d923aeb53f995d1/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135303333393533382e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/afcf66f2c6f81d41a67fb08c1701326f84b5dd388875a1581d923aeb53f995d1/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135303333393533382e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20260308150339538.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/c85ccb575225a0dba30d9b1611eb41a664cd476519ccdb5ac2f0396fd1ea6a2d/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135303430303034302e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/c85ccb575225a0dba30d9b1611eb41a664cd476519ccdb5ac2f0396fd1ea6a2d/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135303430303034302e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20260308150400040.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/ec3fa8d9c00190a4da12-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1318" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/ec3fa8d9c00190a4da12-1600.webp" width="2102"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/9922d68602b3e7f98287-1560.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1538" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/9922d68602b3e7f98287-1560.webp" width="1560"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt;根据自己实际需求进行填写，我这也只是参考作用，给自己做一个备份。&lt;/p&gt;
 &lt;h3 dir="auto"&gt;AdGuard&lt;/h3&gt;
 &lt;p dir="auto"&gt; 主要是防止自己的端口冲突，这里可以自己设置，我是这样设置的，最主要的设置在内部的 DNS设置里面，不能写错了，下面是我的作为参考。&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/d33a6f6d1c5facec52284cbdda5be467c13043b5d9acc9ef395178081e386848/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135303732383833392e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/d33a6f6d1c5facec52284cbdda5be467c13043b5d9acc9ef395178081e386848/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135303732383833392e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20260308150728839.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/f6269bb91104e8fae3ef-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1428" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/f6269bb91104e8fae3ef-1600.webp" width="1876"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; DNS设置&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/00ca317bf11f80aecc1ac8d59f98ee10955c621729d189d802732f0b625f7f17/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135303931303835392e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/00ca317bf11f80aecc1ac8d59f98ee10955c621729d189d802732f0b625f7f17/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135303931303835392e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20260308150910859.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/cecc160e9bb350007df6-1504.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="2560" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/cecc160e9bb350007df6-1504.webp" width="1504"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; 到这里其实设置的基本差不多了，还有一个最主要的没有设置，那就是网络里面的DCHP/DNS&lt;/p&gt;
 &lt;h3 dir="auto"&gt;DHCP/DNS&lt;/h3&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/1ff39f73f91d8f6973e511ab3fb4452f5de29e563cb3e0f5bc07cdd66894d985/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135313232353638392e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/1ff39f73f91d8f6973e511ab3fb4452f5de29e563cb3e0f5bc07cdd66894d985/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135313232353638392e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20260308151225689.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/63703c1bc924ee4688b6-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1442" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/63703c1bc924ee4688b6-1600.webp" width="1738"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; 转发端口是AdGuard监听端口&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/0f24eaef8641dd022f3759c8f73e6522fdc90a553bc824eebcc240d7840aec34/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135313435313933312e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/0f24eaef8641dd022f3759c8f73e6522fdc90a553bc824eebcc240d7840aec34/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303330383135313435313933312e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20260308151451931.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/6930a9c751cdc71d8bf3-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1084" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/6930a9c751cdc71d8bf3-1600.webp" width="2436"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; 到这里基本就没啥问题了，ATrust其实我就不多介绍了，按照自己的实际需求来，参考GitHub项目[&lt;a href="https://github.com/docker-easyconnect/docker-easyconnect"&gt;docker-easyconnect&lt;/a&gt;](&lt;a href="https://github.com/docker-easyconnect/docker-easyconnect)%EF%BC%8C%E8%BF%99%E4%B8%AA%E5%B0%B1%E5%8F%AF%E4%BB%A5%E4%BA%86%E3%80%82"&gt;https://github.com/docker-easyconnect/docker-easyconnect)，这个就可以了。&lt;/a&gt;&lt;/p&gt;
 &lt;h4 dir="auto"&gt;特别鸣谢：&lt;/h4&gt;
 &lt;p dir="auto"&gt;感谢[&lt;a href="https://space.bilibili.com/244390800?spm_id_from=333.337.0.0" rel="nofollow"&gt;乌龙蜜桃来一打&lt;/a&gt;](&lt;a href="https://space.bilibili.com/244390800?spm_id_from=333.337.0.0" rel="nofollow"&gt;https://space.bilibili.com/244390800?spm_id_from=333.337.0.0&lt;/a&gt;)&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/34/</id><link href="https://blog.xcouture.cc/posts/34/" /><title>近况</title><updated>2026-02-13T00:17:49Z</updated><published>2026-02-13T00:17:49Z</published><category term="随笔" /><content type="html">&lt;blockquote&gt;
@@ -1066,18 +1065,18 @@ plugins:
 &lt;p dir="auto"&gt; 和好久没有聚的同学喝了一顿，五个人两瓶挺好，不是很晕，很久很久没有喝白酒了；&lt;/p&gt;
 &lt;p dir="auto"&gt; 人生首个马拉松中签了，不知道到时候自己能坚持下来不，好久没有训练了，重在参与，尽力而为。&lt;/p&gt;
 &lt;p dir="auto"&gt; 放一些近况的照片：&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/7759ee16a2664976cda7195d794e0e90ffd54b9545207dd0f3f9a58a03c0517b/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f494d475f32303236303231315f3039333534392532302e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/7759ee16a2664976cda7195d794e0e90ffd54b9545207dd0f3f9a58a03c0517b/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f494d475f32303236303231315f3039333534392532302e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/IMG_20260211_093549%20.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/43c512bf123d7cdd19c390d12558d92638d28fb54a45d617a71e3d13cbb0ea95/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f494d475f32303236303231325f3230343934392e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/43c512bf123d7cdd19c390d12558d92638d28fb54a45d617a71e3d13cbb0ea95/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f494d475f32303236303231325f3230343934392e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/IMG_20260212_204949.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/ac12f256fea44a0dc1d698a89bc5f007867d7b9ba30954c0561853a2f2be4682/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f6d6d6578706f7274313737303638393738303137362e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/ac12f256fea44a0dc1d698a89bc5f007867d7b9ba30954c0561853a2f2be4682/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f6d6d6578706f7274313737303638393738303137362e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/mmexport1770689780176.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/32/</id><link href="https://blog.xcouture.cc/posts/32/" /><title>遵从本心</title><updated>2026-01-25T04:06:59Z</updated><published>2026-01-19T13:14:42Z</published><category term="随笔" /><content type="html">&lt;p dir="auto"&gt;己所不欲，勿施于人。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/31/</id><link href="https://blog.xcouture.cc/posts/31/" /><title>抽奖？又是陪跑的一年！</title><updated>2026-01-15T12:26:24Z</updated><published>2026-01-15T12:26:24Z</published><category term="杂记" /><content type="html">&lt;blockquote&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/7b043f0a07f203235f44-1536.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="2048" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/7b043f0a07f203235f44-1536.webp" width="1536"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/ef2e7259063deaedc137-1536.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="2048" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/ef2e7259063deaedc137-1536.webp" width="1536"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/ece2305f1a9a1cff2d66-931.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="2048" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/ece2305f1a9a1cff2d66-931.webp" width="931"/&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/32/</id><link href="https://blog.xcouture.cc/posts/32/" /><title>遵从本心</title><updated>2026-01-25T04:06:59Z</updated><published>2026-01-19T13:14:42Z</published><category term="随笔" /><content type="html">&lt;p dir="auto"&gt;己所不欲，勿施于人。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/31/</id><link href="https://blog.xcouture.cc/posts/31/" /><title>抽奖？又是陪跑的一年！</title><updated>2026-01-15T12:26:24Z</updated><published>2026-01-15T12:26:24Z</published><category term="杂记" /><content type="html">&lt;blockquote&gt;
 &lt;p dir="auto"&gt;人生没有那么主角，当观众也挺好~&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;p dir="auto"&gt; 今年的年会虽比往年稍晚，却更显精致与厚重。灯光流转间，既有初相识的新面孔，也有许多年为登台的前辈。最让人动容的，是看到那些时隔12年、甚至30年再次登台的高光时刻。岁月或许刻下了皱纹，却从未熄灭他们心中炙热的火。&lt;/p&gt;
 &lt;p dir="auto"&gt; 印象最深莫过于那两把吉他，一曲许巍的《故乡》，跨越三十年的时光回响，自述自己已经是30年没有登上舞台了，可能上次登上舞台是大学的联会，如今到了快要退休的年纪，瞬间点燃全场。这种精益求精的传承，让舞台不只是表演，更成了一场关于青春与热爱的致敬。&lt;/p&gt;
 &lt;p dir="auto"&gt; 每年的联欢会最好玩的环节就是抽奖了，今年的号码是&lt;code class="notranslate"&gt;1007&lt;/code&gt;，拿到这个号码的时候我就在想，今年大概率要没了，一共四轮，300个奖项，从三等奖到特等奖，我昨左边同事抽到了二等奖，右边的三等奖，到我啥也没有哈哈哈哈，不过已经习惯了，毕竟重在参与嘛。&lt;/p&gt;
 &lt;p dir="auto"&gt; 然后就是下面放一些瞬间的图片吧。&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/343c5510de7dfda6ff8d871221e041ce3447330677a26ab01932e54c914aae76/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f3230323630313135312e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/343c5510de7dfda6ff8d871221e041ce3447330677a26ab01932e54c914aae76/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f3230323630313135312e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/202601151.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/d7f6acdbdbce7826d072dcb7b3e3c33cf5694ec6c82de015e6635cb2eac6b44a/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f3230323630313135322e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/d7f6acdbdbce7826d072dcb7b3e3c33cf5694ec6c82de015e6635cb2eac6b44a/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f3230323630313135322e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/202601152.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/825b690691eddd4d7d310bac1f435d20ec99bd0d8f4f51d891c6a3de18eb69c1/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f3230323630313135332e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/825b690691eddd4d7d310bac1f435d20ec99bd0d8f4f51d891c6a3de18eb69c1/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f3230323630313135332e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/202601153.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/2ed54b6024ce8178378f-1536.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="2048" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/2ed54b6024ce8178378f-1536.webp" width="1536"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/65a87b8a6468ba6c352c-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1542" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/65a87b8a6468ba6c352c-1600.webp" width="2048"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/c252c91616eb47a821d9-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1542" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/c252c91616eb47a821d9-1600.webp" width="2048"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; 明年能不能不让我陪跑了？抽我？！&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/30/</id><link href="https://blog.xcouture.cc/posts/30/" /><title>西湖</title><updated>2026-01-11T12:25:31Z</updated><published>2026-01-11T12:25:31Z</published><category term="随笔" /><content type="html">&lt;blockquote&gt;
 &lt;p dir="auto"&gt;欲把西湖比西子 淡妆浓抹总相宜&lt;/p&gt;
 &lt;/blockquote&gt;
@@ -1085,16 +1084,16 @@ plugins:
 &lt;p dir="auto"&gt; 自己从凤起路地铁站下，然后一直走到断桥-&amp;gt;白堤-&amp;gt;苏堤-&amp;gt;雷峰塔，最后走到定安路地铁站，用手表统计了一下，大概是10km，可能是自己走的太快了，走的自己脚底板疼，冬天的西湖感觉有点像初春，出门没有穿棉袄，有太阳的地方还好，没有太阳的地方感觉寒风有些刺骨，自己也是一路走走停停，坐在西湖苏堤旁边的椅子上，望着湖水，对着对面的高楼大厦发呆，感觉还不错。熙熙攘攘的人群，很多都是来打卡拍照的，或者是带着小朋友出来玩的，天气比较不错，冬天感觉小朋友感觉过来踏春的。&lt;/p&gt;
 &lt;p dir="auto"&gt; 整个过程自己带着耳机，没有何任何人说话，走到雷峰塔的时候我还在想，今天要不要等看着日落，想着自己没穿棉袄，就简单穿个外套，还是别自己搞自己了，下次吧，去西湖的机会应该会很多，每次去的时候感觉都是不一样，真就是：“年年岁岁花相似，岁岁年年人不同”，时间不语，只是不停的给出答案。&lt;/p&gt;
 &lt;p dir="auto"&gt; 拍了一些简单的照片：&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/e3698a6ee900ff63999e91fd8e6b95aa2a7a2e04e6d22588cd18e94946887404/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f676f696e672e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/e3698a6ee900ff63999e91fd8e6b95aa2a7a2e04e6d22588cd18e94946887404/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f676f696e672e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/going.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/b54698690521f2eb4490da264dc251934bf7ed6678ec7c28dbc3a941f80d1903/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f77736c616b65312e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/b54698690521f2eb4490da264dc251934bf7ed6678ec7c28dbc3a941f80d1903/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f77736c616b65312e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/wslake1.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/da236a335d6cceb4dd3e9965bf7c13f913d934d0a2345f8af2110369414d4110/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f494d475f32303236303131315f3134353335352e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/da236a335d6cceb4dd3e9965bf7c13f913d934d0a2345f8af2110369414d4110/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f494d475f32303236303131315f3134353335352e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/IMG_20260111_145355.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/0b6576a90e85a71b33d7af3e4c9274b87750f31fd421e2851055e3c216c73352/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f494d475f32303236303131315f3135303532332e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/0b6576a90e85a71b33d7af3e4c9274b87750f31fd421e2851055e3c216c73352/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f494d475f32303236303131315f3135303532332e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/IMG_20260111_150523.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/e928810e3c8f39944b504ef7359f299acf1aa3d620b01e6b4c8a1ba6efb86d0a/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f494d475f32303236303131315f3135343335362e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/e928810e3c8f39944b504ef7359f299acf1aa3d620b01e6b4c8a1ba6efb86d0a/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f494d475f32303236303131315f3135343335362e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/IMG_20260111_154356.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/29/</id><link href="https://blog.xcouture.cc/posts/29/" /><title>使用Gemini3 Pro优化苹果终端索引加载速度</title><updated>2026-01-10T06:33:47Z</updated><published>2026-01-10T06:33:47Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt; 自己一开始对苹果终端索引加载速度并不是很在意，毕竟随着自己用到的环境变量越来越多，终端加载速度越来越慢，慢到了超出了我难以接受的范围，加载索引都要5秒左右，测试一个&lt;code class="notranslate"&gt;ping&lt;/code&gt;都要等索引加载一段时间才可以，于是自己想到了用AI去优化这个索引加载。&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/ba3f9042cef3cb975c4e-726.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="832" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/ba3f9042cef3cb975c4e-726.webp" width="726"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/74999800886151876b08-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="2085" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/74999800886151876b08-1600.webp" width="2432"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/35c270b479440776eb64-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1763" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/35c270b479440776eb64-1600.webp" width="2048"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/1f625bfa2c401d3f255e-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1763" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/1f625bfa2c401d3f255e-1600.webp" width="2048"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/562fb2f0961c74f8fd90-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1763" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/562fb2f0961c74f8fd90-1600.webp" width="2048"/&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/29/</id><link href="https://blog.xcouture.cc/posts/29/" /><title>使用Gemini3 Pro优化苹果终端索引加载速度</title><updated>2026-01-10T06:33:47Z</updated><published>2026-01-10T06:33:47Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt; 自己一开始对苹果终端索引加载速度并不是很在意，毕竟随着自己用到的环境变量越来越多，终端加载速度越来越慢，慢到了超出了我难以接受的范围，加载索引都要5秒左右，测试一个&lt;code class="notranslate"&gt;ping&lt;/code&gt;都要等索引加载一段时间才可以，于是自己想到了用AI去优化这个索引加载。&lt;/p&gt;
 &lt;p dir="auto"&gt; 提出需求：&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/127059f9af6d49333948e41782d2ab12c7cfe39ae9c366e7f46b95fc50ed7da1/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303131303134323435383239332e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/127059f9af6d49333948e41782d2ab12c7cfe39ae9c366e7f46b95fc50ed7da1/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303236303131303134323435383239332e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20260110142458293.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/d18a1337d8c72db18e18-1554.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="450" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/d18a1337d8c72db18e18-1554.webp" width="1554"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; 我的三个配置文件分别如下：&lt;/p&gt;
 &lt;p dir="auto"&gt;&lt;code class="notranslate"&gt;.zshrc&lt;/code&gt;:&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="if [[ -r &amp;quot;${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh&amp;quot; ]]; then
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="if [[ -r &amp;quot;${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh&amp;quot; ]]; then
   source &amp;quot;${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh&amp;quot;
 fi
 
@@ -1157,7 +1156,7 @@ export PATH=&amp;quot;$PATH:/Users/couture/.lmstudio/bin&amp;quot;
 
 # Added by Antigravity
 export PATH=&amp;quot;/Users/couture/.antigravity/antigravity/bin:$PATH&amp;quot;
-"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-k"&gt;if&lt;/span&gt; [[ &lt;span class="pl-k"&gt;-r&lt;/span&gt; &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-smi"&gt;${XDG_CACHE_HOME&lt;span class="pl-k"&gt;:-&lt;/span&gt;&lt;span class="pl-smi"&gt;$HOME&lt;/span&gt;&lt;span class="pl-k"&gt;/&lt;/span&gt;.cache}&lt;/span&gt;/p10k-instant-prompt-&lt;span class="pl-smi"&gt;${(&lt;span class="pl-k"&gt;%&lt;/span&gt;)&lt;span class="pl-k"&gt;:-%&lt;/span&gt;n}&lt;/span&gt;.zsh&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt; ]]&lt;span class="pl-k"&gt;;&lt;/span&gt; &lt;span class="pl-k"&gt;then&lt;/span&gt;
+" dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-k"&gt;if&lt;/span&gt; [[ &lt;span class="pl-k"&gt;-r&lt;/span&gt; &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-smi"&gt;${XDG_CACHE_HOME&lt;span class="pl-k"&gt;:-&lt;/span&gt;&lt;span class="pl-smi"&gt;$HOME&lt;/span&gt;&lt;span class="pl-k"&gt;/&lt;/span&gt;.cache}&lt;/span&gt;/p10k-instant-prompt-&lt;span class="pl-smi"&gt;${(&lt;span class="pl-k"&gt;%&lt;/span&gt;)&lt;span class="pl-k"&gt;:-%&lt;/span&gt;n}&lt;/span&gt;.zsh&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt; ]]&lt;span class="pl-k"&gt;;&lt;/span&gt; &lt;span class="pl-k"&gt;then&lt;/span&gt;
   &lt;span class="pl-c1"&gt;source&lt;/span&gt; &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-smi"&gt;${XDG_CACHE_HOME&lt;span class="pl-k"&gt;:-&lt;/span&gt;&lt;span class="pl-smi"&gt;$HOME&lt;/span&gt;&lt;span class="pl-k"&gt;/&lt;/span&gt;.cache}&lt;/span&gt;/p10k-instant-prompt-&lt;span class="pl-smi"&gt;${(&lt;span class="pl-k"&gt;%&lt;/span&gt;)&lt;span class="pl-k"&gt;:-%&lt;/span&gt;n}&lt;/span&gt;.zsh&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;
 &lt;span class="pl-k"&gt;fi&lt;/span&gt;
 
@@ -1222,7 +1221,7 @@ DISABLE_MAGIC_FUNCTIONS=true
 &lt;span class="pl-k"&gt;export&lt;/span&gt; PATH=&lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;/Users/couture/.antigravity/antigravity/bin:&lt;span class="pl-smi"&gt;$PATH&lt;/span&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;
 &lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;&lt;code class="notranslate"&gt;.zprofile&lt;/code&gt;:&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="eval &amp;quot;$(/opt/homebrew/bin/brew shellenv)&amp;quot;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="eval &amp;quot;$(/opt/homebrew/bin/brew shellenv)&amp;quot;
 
 # Created by `pipx` on 2024-11-09 06:23:41
 export PATH=&amp;quot;$PATH:/Users/couture/.local/bin&amp;quot;
@@ -1235,7 +1234,7 @@ export PATH
 # Added by OrbStack: command-line tools and integration
 # This won't be added again if you remove it.
 source ~/.orbstack/shell/init.zsh 2&amp;gt;/dev/null || :
-"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c1"&gt;eval&lt;/span&gt; &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;$(&lt;/span&gt;/opt/homebrew/bin/brew shellenv&lt;span class="pl-pds"&gt;)&lt;/span&gt;&lt;/span&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;
+" dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c1"&gt;eval&lt;/span&gt; &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;$(&lt;/span&gt;/opt/homebrew/bin/brew shellenv&lt;span class="pl-pds"&gt;)&lt;/span&gt;&lt;/span&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;
 
 &lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; Created by `pipx` on 2024-11-09 06:23:41&lt;/span&gt;
 &lt;span class="pl-k"&gt;export&lt;/span&gt; PATH=&lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-smi"&gt;$PATH&lt;/span&gt;:/Users/couture/.local/bin&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;
@@ -1250,9 +1249,9 @@ PATH=&lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;/Library/
 &lt;span class="pl-c1"&gt;source&lt;/span&gt; &lt;span class="pl-k"&gt;~&lt;/span&gt;/.orbstack/shell/init.zsh &lt;span class="pl-k"&gt;2&amp;gt;&lt;/span&gt;/dev/null &lt;span class="pl-k"&gt;||&lt;/span&gt; &lt;span class="pl-c1"&gt;:&lt;/span&gt;
 &lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;&lt;code class="notranslate"&gt;.zshenv&lt;/code&gt;:&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=". &amp;quot;$HOME/.cargo/env&amp;quot;"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c1"&gt;.&lt;/span&gt; &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-smi"&gt;$HOME&lt;/span&gt;/.cargo/env&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content='. "$HOME/.cargo/env"' dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c1"&gt;.&lt;/span&gt; &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-smi"&gt;$HOME&lt;/span&gt;/.cargo/env&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt; 优化以后的输出结果&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# [1] Powerlevel10k Instant Prompt (必须放在文件最开头)
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="# [1] Powerlevel10k Instant Prompt (必须放在文件最开头)
 if [[ -r &amp;quot;${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh&amp;quot; ]]; then
   source &amp;quot;${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh&amp;quot;
 fi
@@ -1329,7 +1328,7 @@ fi
 [[ -f ~/.orbstack/shell/init.zsh ]] &amp;amp;&amp;amp; source ~/.orbstack/shell/init.zsh 2&amp;gt;/dev/null || :
 
 # [5] P10k 配置文件
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; [1] Powerlevel10k Instant Prompt (必须放在文件最开头)&lt;/span&gt;
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh" dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; [1] Powerlevel10k Instant Prompt (必须放在文件最开头)&lt;/span&gt;
 &lt;span class="pl-k"&gt;if&lt;/span&gt; [[ &lt;span class="pl-k"&gt;-r&lt;/span&gt; &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-smi"&gt;${XDG_CACHE_HOME&lt;span class="pl-k"&gt;:-&lt;/span&gt;&lt;span class="pl-smi"&gt;$HOME&lt;/span&gt;&lt;span class="pl-k"&gt;/&lt;/span&gt;.cache}&lt;/span&gt;/p10k-instant-prompt-&lt;span class="pl-smi"&gt;${(&lt;span class="pl-k"&gt;%&lt;/span&gt;)&lt;span class="pl-k"&gt;:-%&lt;/span&gt;n}&lt;/span&gt;.zsh&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt; ]]&lt;span class="pl-k"&gt;;&lt;/span&gt; &lt;span class="pl-k"&gt;then&lt;/span&gt;
   &lt;span class="pl-c1"&gt;source&lt;/span&gt; &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;span class="pl-smi"&gt;${XDG_CACHE_HOME&lt;span class="pl-k"&gt;:-&lt;/span&gt;&lt;span class="pl-smi"&gt;$HOME&lt;/span&gt;&lt;span class="pl-k"&gt;/&lt;/span&gt;.cache}&lt;/span&gt;/p10k-instant-prompt-&lt;span class="pl-smi"&gt;${(&lt;span class="pl-k"&gt;%&lt;/span&gt;)&lt;span class="pl-k"&gt;:-%&lt;/span&gt;n}&lt;/span&gt;.zsh&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;
 &lt;span class="pl-k"&gt;fi&lt;/span&gt;
@@ -1411,30 +1410,30 @@ plugins=(git autojump zsh-autosuggestions zsh-syntax-highlighting)
 &lt;p dir="auto"&gt;人生不相见，动如参与商&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;p dir="auto"&gt; 小学同学，高中同学，至今7年，我们没有见面，中间过年的时候好多次喊我去聚会，我们始终没有见面，他来杭州工作了，昨天晚上我们见面吃了一顿饭，变化真的太快了， 这几年他也是经历了很多，我们相互聊了很多，从最好的学生时代，再到现在为了生活奔波的我们，把酒言欢，临近年末很很多同学因为冲业绩暂时也没能相聚，以后都有机会，下一次聚会应该不会是7年了， 高中毕业大家说十年再相聚，还有3年了，时间啊，请你慢些脚步吧~&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/d7a67fbaafc5029bea0134abca0fa7ca54bd2566a85b072fd8c4aa016a09ec67/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f63383062333163363033303332623863343137663861303563623463646132662e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/d7a67fbaafc5029bea0134abca0fa7ca54bd2566a85b072fd8c4aa016a09ec67/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f63383062333163363033303332623863343137663861303563623463646132662e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/c80b31c603032b8c417f8a05cb4cda2f.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/26/</id><link href="https://blog.xcouture.cc/posts/26/" /><title>明年今日</title><updated>2025-12-24T03:54:04Z</updated><published>2025-12-24T03:53:18Z</published><category term="随笔" /><content type="html">&lt;p dir="auto"&gt;明年今日的时候，我在看到这篇博客的时候，我已经对笔试胸有成竹，通过了ZJU的初试。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/24/</id><link href="https://blog.xcouture.cc/posts/24/" /><title>Zstack BUG</title><updated>2025-12-09T08:36:28Z</updated><published>2025-12-09T08:36:28Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt;在 zstack 5.3.40 版本中，Ubuntu镜像不能安装自带的插件，否则云主机在手动下发IP地址的时候不能进行下发地址。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/23/</id><link href="https://blog.xcouture.cc/posts/23/" /><title>IPv6小记</title><updated>2025-12-05T02:01:05Z</updated><published>2025-12-05T02:01:05Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt; 最近在调试单位的IPv6的网络，运营商对专线的方式和普通家用方式是完全不一样的了，大多数情况，运营商给的IPv6的下发方式有两种：&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/58a37bed819c5bcd33de-1279.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1706" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/58a37bed819c5bcd33de-1279.webp" width="1279"/&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/26/</id><link href="https://blog.xcouture.cc/posts/26/" /><title>明年今日</title><updated>2025-12-24T03:54:04Z</updated><published>2025-12-24T03:53:18Z</published><category term="随笔" /><content type="html">&lt;p dir="auto"&gt;明年今日的时候，我在看到这篇博客的时候，我已经对笔试胸有成竹，通过了ZJU的初试。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/24/</id><link href="https://blog.xcouture.cc/posts/24/" /><title>Zstack BUG</title><updated>2025-12-09T08:36:28Z</updated><published>2025-12-09T08:36:28Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt;在 zstack 5.3.40 版本中，Ubuntu镜像不能安装自带的插件，否则云主机在手动下发IP地址的时候不能进行下发地址。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/23/</id><link href="https://blog.xcouture.cc/posts/23/" /><title>IPv6小记</title><updated>2025-12-05T02:01:05Z</updated><published>2025-12-05T02:01:05Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt; 最近在调试单位的IPv6的网络，运营商对专线的方式和普通家用方式是完全不一样的了，大多数情况，运营商给的IPv6的下发方式有两种：&lt;/p&gt;
 &lt;ol dir="auto"&gt;
 &lt;li&gt;交换模式，业务地址段 IPv6网关在运营商骨干路由器上，二层透传到客户端。&lt;/li&gt;
 &lt;li&gt;路由模式，业务地址段 IPv6网关在客户内部网络，运营商与客户路由器通过互联地址互联，业务地址段通过互联，静态路由下指到客户侧。&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p dir="auto"&gt; 这两种方式都是可以打通网络的，用户侧这里配置没有问题的情况下，就不会有太大的问题，当然这里说的只是一般情况，我就遇到这个特殊的情况：&lt;/p&gt;
 &lt;p dir="auto"&gt; 运营商给的是交换模式，这种情况在用户侧的出口防火墙配置，配置好了，但是发现就是不通，然后采取了第二种方式，用路由模式，进行配置以后，网络直接通了，IPv4和IPv6的速率可以保持一致了，测试结果如下：&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/b4437fdfeaa5d5354a30128280bd454de871f8a5e2182a7294c01ef5a53b41dc/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f61366136653639633063353034383832333161383434363162323933383834362e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/b4437fdfeaa5d5354a30128280bd454de871f8a5e2182a7294c01ef5a53b41dc/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f61366136653639633063353034383832333161383434363162323933383834362e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/a6a6e69c0c50488231a84461b2938846.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/22/</id><link href="https://blog.xcouture.cc/posts/22/" /><title>月亮在看着我</title><updated>2025-10-16T05:06:53Z</updated><published>2025-10-16T05:06:53Z</published><category term="杂记" /><content type="html">&lt;blockquote&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/a7f8a1a657c2a7f503d4-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1446" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/a7f8a1a657c2a7f503d4-1600.webp" width="2266"/&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/22/</id><link href="https://blog.xcouture.cc/posts/22/" /><title>月亮在看着我</title><updated>2025-10-16T05:06:53Z</updated><published>2025-10-16T05:06:53Z</published><category term="杂记" /><content type="html">&lt;blockquote&gt;
 &lt;p dir="auto"&gt;生前一杯茶，抵过死后万两金。&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;p dir="auto"&gt; 十一假期，姥姥走了，人这一生可能就是这样，两个女儿一个儿子，最后都没有赶上见老人家最后一面，这一辈子也是吃了不少苦，特别是耳朵的听力，成为我姥姥这一辈子的羁绊。&lt;/p&gt;
 &lt;p dir="auto"&gt; 记得小时候我父亲因为车祸，我寄住于各个亲戚家里，当然在我姥姥那里待的时间是最长的，三个月时间，我差别不多60天的时间都是待在姥姥家里，姥姥很溺爱自己的孩子，那时候我和我表哥不管是有犯了什么错误，从来没有说过我们，每次去她哪里的时候都会给最好的留给孩子，上班以后每年的回家次数相对来说就少了很多，特别是今年，今年在此之前一次都还没有回过老家，记得过年走的时候，姥姥拉着我的手：“外甥，你啥时候会再来？”，我当时脱口而出，端午节就回来，姥姥笑着和我说：“好”。没想到这一走尽是成了最后一面，这一面是开心的，再见却是遗憾的...姥姥的下葬刚好赶上中秋节，我两夜几乎没有睡觉，望着天上的月亮，人有悲欢离合，月有阴晴圆缺，这不就是人生的写照吗，写到这里面的眼泪已经开始眼睛里面转动了，快要溢出，可能人生就是这样，做好当下，常回家看看。&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/c6fb34df4b33bab8b1b669967c373f4fbabcf39f90920d08bfb832ec53a5fcc8/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f6d6f6f6e2e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/c6fb34df4b33bab8b1b669967c373f4fbabcf39f90920d08bfb832ec53a5fcc8/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f6d6f6f6e2e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/moon.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/6596e9f3bdbeeb0433f6-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1763" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/6596e9f3bdbeeb0433f6-1600.webp" width="2048"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; 看这月光，这是姥姥，在看着我~~~&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/21/</id><link href="https://blog.xcouture.cc/posts/21/" /><title>mac使用IE浏览器</title><updated>2025-09-22T04:06:34Z</updated><published>2025-09-22T04:06:09Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt;打开开发者模式，使用的代码是&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1；WOW64; Trident/5.0）"&gt;&lt;pre class="notranslate"&gt;Mozilla/5.0 (compatible&lt;span class="pl-k"&gt;;&lt;/span&gt; MSIE 9.0&lt;span class="pl-k"&gt;;&lt;/span&gt; Windows NT 6.1；WOW64&lt;span class="pl-k"&gt;;&lt;/span&gt; Trident/5.0）&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1；WOW64; Trident/5.0）" dir="auto"&gt;&lt;pre class="notranslate"&gt;Mozilla/5.0 (compatible&lt;span class="pl-k"&gt;;&lt;/span&gt; MSIE 9.0&lt;span class="pl-k"&gt;;&lt;/span&gt; Windows NT 6.1；WOW64&lt;span class="pl-k"&gt;;&lt;/span&gt; Trident/5.0）&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt;填入到其他里面，然后在使用软件的时候进行选中即可。&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/5d6c15911b33aa0f72fb3f9a484d6dd1ba1c46347d40c2defd9787bf2adbeeb1/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303235303932323132303333383739352e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/5d6c15911b33aa0f72fb3f9a484d6dd1ba1c46347d40c2defd9787bf2adbeeb1/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303235303932323132303333383739352e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20250922120338795.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/20/</id><link href="https://blog.xcouture.cc/posts/20/" /><title>利用clash代理ATrust</title><updated>2025-09-14T07:24:33Z</updated><published>2025-09-14T07:24:33Z</published><category term="技术" /><content type="html">&lt;blockquote&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/6680a88e6ce5d5b68850-1416.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="990" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/6680a88e6ce5d5b68850-1416.webp" width="1416"/&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/20/</id><link href="https://blog.xcouture.cc/posts/20/" /><title>利用clash代理ATrust</title><updated>2025-09-14T07:24:33Z</updated><published>2025-09-14T07:24:33Z</published><category term="技术" /><content type="html">&lt;blockquote&gt;
 &lt;p dir="auto"&gt;折腾仅仅不是为了喜欢，而是更好的实现自己的需求。&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;p dir="auto"&gt; 最近发现深信服&lt;code class="notranslate"&gt;ATrust&lt;/code&gt;这个软件有点变态，可能是因为网络隧道软件都需要拿去root权限，但是你拿到root权限我能理解，但是不让我关闭是什么意思，然后就开始让我产生了要给这个软件替换掉的想法，我找了很多方式好像都不能给这个软件给替换掉，既然无法替换，我就像能不能通过虚拟机的方式进行跑呢，开虚拟机也不是不可以，但是我的电脑内存只有16G,如果虚拟机开起来，看似解决问题，但是笔记本的电量疯狂的掉，于是去GitHub上面开始找解决方案，还真的有大佬给atrust这个软件打包好了docker的形式，然后就有了想法。&lt;/p&gt;
 &lt;p dir="auto"&gt; 看到issues里面有人提到了，通过clash代理访问校园网，那不正是我的业务需求吗，然后就开始用docker的形式，我的电脑是m1pro，docker我是通过OrbStack管理，通过OrbStack的好处就是占用很低，我的docker运行命令如下，必须要开启tun模式：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="docker run --rm --device /dev/net/tun --cap-add NET_ADMIN -ti -e PASSWORD=xxxx -e URLWIN=1 -v $HOME/.atrust-data:/root -p 127.0.0.1:5901:5901 -p 127.0.0.1:1080:1080 -p 127.0.0.1:8888:8888 -p 127.0.0.1:54631:54631 --sysctl net.ipv4.conf.default.route_localnet=1 hagb/docker-atrust"&gt;&lt;pre class="notranslate"&gt;docker run --rm --device /dev/net/tun --cap-add NET_ADMIN -ti -e PASSWORD=xxxx -e URLWIN=1 -v &lt;span class="pl-smi"&gt;$HOME&lt;/span&gt;/.atrust-data:/root -p 127.0.0.1:5901:5901 -p 127.0.0.1:1080:1080 -p 127.0.0.1:8888:8888 -p 127.0.0.1:54631:54631 --sysctl net.ipv4.conf.default.route_localnet=1 hagb/docker-atrust&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="docker run --rm --device /dev/net/tun --cap-add NET_ADMIN -ti -e PASSWORD=xxxx -e URLWIN=1 -v $HOME/.atrust-data:/root -p 127.0.0.1:5901:5901 -p 127.0.0.1:1080:1080 -p 127.0.0.1:8888:8888 -p 127.0.0.1:54631:54631 --sysctl net.ipv4.conf.default.route_localnet=1 hagb/docker-atrust" dir="auto"&gt;&lt;pre class="notranslate"&gt;docker run --rm --device /dev/net/tun --cap-add NET_ADMIN -ti -e PASSWORD=xxxx -e URLWIN=1 -v &lt;span class="pl-smi"&gt;$HOME&lt;/span&gt;/.atrust-data:/root -p 127.0.0.1:5901:5901 -p 127.0.0.1:1080:1080 -p 127.0.0.1:8888:8888 -p 127.0.0.1:54631:54631 --sysctl net.ipv4.conf.default.route_localnet=1 hagb/docker-atrust&lt;/pre&gt;&lt;/div&gt;
 &lt;p dir="auto"&gt; 其实整个运行的命令就是参考&lt;a href="https://github.com/docker-easyconnect/docker-easyconnect"&gt;docker-easyconnect&lt;/a&gt;项目的运行命令，具体参数就可以参考项目的文档，根据自己的需求改改，mac自带的有vnc链接，&lt;code class="notranslate"&gt;vnc://127.0.0.1:5901&lt;/code&gt;回车就行，密码是xxxx，这些都可以根据你的实际需求进行修改，然后需要在clash配置文件中这样修改：&lt;/p&gt;
-&lt;div class="highlight highlight-source-yaml notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="- name: 内网
+&lt;div class="highlight highlight-source-yaml notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content='- name: 内网
     type: socks5
     server: 127.0.0.1
     port: 1080
@@ -1450,13 +1449,13 @@ proxy-groups:
 nameserver-policy:
    https:// xxx.xxx.xx:  # 这里就是你内外的sslvpn的地址
       - https://doh.pub/dns-query
-    &amp;quot;xxxx.xxx.xxx&amp;quot;:  # 访问域名
+    "xxxx.xxx.xxx":  # 访问域名
       - x.x.x.x     # 你内网dns，有的没有就不需要
       
 rules:
   - DOMAIN,xx.xx.xx.xx,DIRECT
   - IP-CIDR,192.168.0.0/8,内网代理,no-resolve # 仅仅举例，根据实际内网网段进行修改
-  - DOMAIN-SUFFIX,xx.xx.xx,内网代理       # 内网的域名 xx.xx.xx"&gt;&lt;pre class="notranslate"&gt;- &lt;span class="pl-ent"&gt;name&lt;/span&gt;: &lt;span class="pl-s"&gt;内网&lt;/span&gt;
+  - DOMAIN-SUFFIX,xx.xx.xx,内网代理       # 内网的域名 xx.xx.xx' dir="auto"&gt;&lt;pre class="notranslate"&gt;- &lt;span class="pl-ent"&gt;name&lt;/span&gt;: &lt;span class="pl-s"&gt;内网&lt;/span&gt;
     &lt;span class="pl-ent"&gt;type&lt;/span&gt;: &lt;span class="pl-s"&gt;socks5&lt;/span&gt;
     &lt;span class="pl-ent"&gt;server&lt;/span&gt;: &lt;span class="pl-s"&gt;127.0.0.1&lt;/span&gt;
     &lt;span class="pl-ent"&gt;port&lt;/span&gt;: &lt;span class="pl-c1"&gt;1080&lt;/span&gt;
@@ -1482,29 +1481,29 @@ rules:
 &lt;p dir="auto"&gt; 以上就是我内网的配置，我是按照我的实际需求进行修改的，可根据实际需求进行修改。&lt;/p&gt;
 &lt;p dir="auto"&gt; 代理工具我是&lt;a href="https://github.com/mihomo-party-org/clash-party"&gt;clash-party&lt;/a&gt;，感觉还挺好用，推荐一下。&lt;/p&gt;
 &lt;p dir="auto"&gt; 最后鸣谢这&lt;a href="https://github.com/docker-easyconnect/docker-easyconnect"&gt;docker-easyconnect&lt;/a&gt;、&lt;a href="https://github.com/mihomo-party-org/clash-party"&gt;clash-party&lt;/a&gt;这两个开源项目，以及对项目所有贡献的开发者们。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/19/</id><link href="https://blog.xcouture.cc/posts/19/" /><title>docker网络配置</title><updated>2025-09-13T01:35:10Z</updated><published>2025-09-13T01:34:03Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt;IPv4和IPv6都开启的情况&lt;/p&gt;
-&lt;div class="highlight highlight-source-json notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="{
-  &amp;quot;registry-mirrors&amp;quot; : [
-    &amp;quot;https:\/\/docker.1ms.run&amp;quot;,
-    &amp;quot;https:\/\/docker.m.daocloud.io&amp;quot;
+&lt;div class="highlight highlight-source-json notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content='{
+  "registry-mirrors" : [
+    "https:\/\/docker.1ms.run",
+    "https:\/\/docker.m.daocloud.io"
   ],
-  &amp;quot;insecure-registries&amp;quot; : [
-    &amp;quot;https:\/\/docker.1ms.run&amp;quot;,
-    &amp;quot;https:\/\/docker.m.daocloud.io&amp;quot;
+  "insecure-registries" : [
+    "https:\/\/docker.1ms.run",
+    "https:\/\/docker.m.daocloud.io"
   ],
-  &amp;quot;default-address-pools&amp;quot; : [
+  "default-address-pools" : [
     {
-      &amp;quot;base&amp;quot; : &amp;quot;172.16.0.0\/16&amp;quot;,
-      &amp;quot;size&amp;quot; : 24
+      "base" : "172.16.0.0\/16",
+      "size" : 24
     },
     {
-      &amp;quot;base&amp;quot; : &amp;quot;fd07:b51a:cc66:d000::\/56&amp;quot;,
-      &amp;quot;size&amp;quot; : 64
+      "base" : "fd07:b51a:cc66:d000::\/56",
+      "size" : 64
     }
   ],
-  &amp;quot;ipv6&amp;quot; : true,
-  &amp;quot;fixed-cidr-v6&amp;quot; : &amp;quot;fd00:db8:1::\/64&amp;quot;,
-  &amp;quot;bip&amp;quot; : &amp;quot;172.16.0.1\/24&amp;quot;
-}"&gt;&lt;pre class="notranslate"&gt;{
+  "ipv6" : true,
+  "fixed-cidr-v6" : "fd00:db8:1::\/64",
+  "bip" : "172.16.0.1\/24"
+}' dir="auto"&gt;&lt;pre class="notranslate"&gt;{
   &lt;span class="pl-ent"&gt;"registry-mirrors"&lt;/span&gt; : [
     &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;https:&lt;span class="pl-cce"&gt;\/\/&lt;/span&gt;docker.1ms.run&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;,
     &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;https:&lt;span class="pl-cce"&gt;\/\/&lt;/span&gt;docker.m.daocloud.io&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;
@@ -1527,15 +1526,14 @@ rules:
   &lt;span class="pl-ent"&gt;"fixed-cidr-v6"&lt;/span&gt; : &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;fd00:db8:1::&lt;span class="pl-cce"&gt;\/&lt;/span&gt;64&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;,
   &lt;span class="pl-ent"&gt;"bip"&lt;/span&gt; : &lt;span class="pl-s"&gt;&lt;span class="pl-pds"&gt;"&lt;/span&gt;172.16.0.1&lt;span class="pl-cce"&gt;\/&lt;/span&gt;24&lt;span class="pl-pds"&gt;"&lt;/span&gt;&lt;/span&gt;
 }&lt;/pre&gt;&lt;/div&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/18/</id><link href="https://blog.xcouture.cc/posts/18/" /><title>解决mac弹出关于本机的bug</title><updated>2025-08-10T06:48:38Z</updated><published>2025-08-10T06:48:38Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt; 之前一直遇到这么一个问题，就是在mac下面打字的时候莫名其妙的会遇到弹窗。&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/b55936b4277a340288bef8ea42827bd8310ee0703d6d0b3039a641963b501959/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303235303831303134323632343238322e706e67"&gt;&lt;img src="https://camo.githubusercontent.com/b55936b4277a340288bef8ea42827bd8310ee0703d6d0b3039a641963b501959/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f696d6167652d32303235303831303134323632343238322e706e67" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/image-20250810142624282.png" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/8c5b6c0e2935636f1b75-482.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="632" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/8c5b6c0e2935636f1b75-482.webp" width="482"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt; 弹窗就是如上图所示，一直没有找到解决问题的原因，然后我去&lt;a href="https://v2ex.com/t/1151012?p=1#reply12" rel="nofollow"&gt;v2ex&lt;/a&gt;上面发了一篇贴子，咨询关于这个问题，最后终于得到解决方式，就是 &lt;code class="notranslate"&gt;Bartender 5&lt;/code&gt; 这个软件的问题，升级到最新版本或者是删除问题就解决了。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/17/</id><link href="https://blog.xcouture.cc/posts/17/" /><title>湖州</title><updated>2025-07-30T01:49:29Z</updated><published>2025-07-30T01:49:29Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt; 从老家到杭州，每次都是路过湖州，但是没有正真的来玩过，这次好不容易来湖州玩几天，没想到遇到了台风天气，前两天还行，去了莲花庄，双林古镇，参观了《典籍里的中国》陈列馆，最后还去了湖州古镇，看了《最美太湖》的表演，水上打铁花，以及最后的烟花，因为跟团的，整个过程感觉就是快节奏的，总体来说还是挺好玩的，对于这次的旅行对于内心来说是五味杂陈吧（后面的博客再续），其他的我觉得没有什么特别好记录的，放一些照片在上面吧。&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/884f53b004ef610d93b8a7e18c861e4398af406321a661f99586435fe41f1b52/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f38643038646632353864333832346536383365313438316636386565366135642e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/884f53b004ef610d93b8a7e18c861e4398af406321a661f99586435fe41f1b52/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f38643038646632353864333832346536383365313438316636386565366135642e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/8d08df258d3824e683e1481f68ee6a5d.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/fe1af2326ecb6ce16906e55f2a1068254fe03c4986ddae536fb89cb4ced22857/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f61623538653933653463373364373665366636376131366435366663393530642e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/fe1af2326ecb6ce16906e55f2a1068254fe03c4986ddae536fb89cb4ced22857/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f61623538653933653463373364373665366636376131366435366663393530642e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/ab58e93e4c73d76e6f67a16d56fc950d.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/5196f2db72d1e643b966e491dc2638baf6297b1ea33cbc6ce3b79af6bd8ebd86/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f64336539366466333431393531326161626265303339653539346438623738302e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/5196f2db72d1e643b966e491dc2638baf6297b1ea33cbc6ce3b79af6bd8ebd86/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f64336539366466333431393531326161626265303339653539346438623738302e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/d3e96df3419512aabbe039e594d8b780.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/d8dae294bb4dd83e58152f8902f49230d3317655415a1f8cf48385a165b32915/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f32373762356534373034643562656661343662323636383439313236326664372e6a7067"&gt;&lt;img src="https://camo.githubusercontent.com/d8dae294bb4dd83e58152f8902f49230d3317655415a1f8cf48385a165b32915/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f636f75747572656f6e652f676974626c6f67406d61696e2f696d672f32373762356534373034643562656661343662323636383439313236326664372e6a7067" alt="" data-canonical-src="https://cdn.jsdelivr.net/gh/coutureone/gitblog@main/img/277b5e4704d5befa46b2668491262fd7.jpg" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/16/</id><link href="https://blog.xcouture.cc/posts/16/" /><title>外网监控网页注意端口</title><updated>2025-07-27T06:43:26Z</updated><published>2025-07-27T06:43:26Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt;遇到一个监控网站一直发短信的问题，一会回复一会儿正常，但是这个网站不管是内网还是是外网打开都是正常的，然后进入网站的监控平台一看，&lt;a href="http://xxx.com" rel="nofollow"&gt;http://xxx.com&lt;/a&gt; 这样看上去好像也是没啥问题，但是网站本身为了安全是走了433端口，没有开80，所以要在监控网站的平台上需要修改成 &lt;a href="https://xxx.com" rel="nofollow"&gt;https://xxx.com&lt;/a&gt; 然后就收到网站恢复正常的通知，bug解决了。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/15/</id><link href="https://blog.xcouture.cc/posts/15/" /><title>项目主观评分</title><updated>2025-07-22T10:15:35Z</updated><published>2025-07-22T10:15:35Z</published><category term="随笔" /><content type="html">&lt;p dir="auto"&gt; 关于公开项目评标在主观分上，尽可能需要设置评分标准的人多设置几个，避免选项只有0和其他，否则打分是要写说明的。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/14/</id><link href="https://blog.xcouture.cc/posts/14/" /><title>知否</title><updated>2025-07-11T05:43:04Z</updated><published>2025-07-11T05:43:04Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt;​	好久没有写博客了， 最近这段时间的我去干嘛了呢，当然是去找我人生中的另一半去了，在这段日子里面喜怒哀愁各种都有吧，但是在这其中让我感受最深的是一种特别的&lt;code class="notranslate"&gt;illness&lt;/code&gt;，&lt;code class="notranslate"&gt;depressive disorder（抑郁症）&lt;/code&gt;。&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/4f76e3b1facc1a3b8311-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1279" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/4f76e3b1facc1a3b8311-1600.webp" width="1706"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/1d5286f580181d0dc226-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1280" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/1d5286f580181d0dc226-1600.webp" width="1700"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/72d2e29aa5f5ac555edd-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="1280" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/72d2e29aa5f5ac555edd-1600.webp" width="1700"/&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://blog.xcouture.cc/assets/images/20518b241bfb684bccba-1542.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" height="2048" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/20518b241bfb684bccba-1542.webp" width="1542"/&gt;&lt;/a&gt;&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/16/</id><link href="https://blog.xcouture.cc/posts/16/" /><title>外网监控网页注意端口</title><updated>2025-07-27T06:43:26Z</updated><published>2025-07-27T06:43:26Z</published><category term="技术" /><content type="html">&lt;p dir="auto"&gt;遇到一个监控网站一直发短信的问题，一会回复一会儿正常，但是这个网站不管是内网还是是外网打开都是正常的，然后进入网站的监控平台一看，&lt;a href="http://xxx.com" rel="nofollow"&gt;http://xxx.com&lt;/a&gt; 这样看上去好像也是没啥问题，但是网站本身为了安全是走了433端口，没有开80，所以要在监控网站的平台上需要修改成 &lt;a href="https://xxx.com" rel="nofollow"&gt;https://xxx.com&lt;/a&gt; 然后就收到网站恢复正常的通知，bug解决了。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/15/</id><link href="https://blog.xcouture.cc/posts/15/" /><title>项目主观评分</title><updated>2025-07-22T10:15:35Z</updated><published>2025-07-22T10:15:35Z</published><category term="随笔" /><content type="html">&lt;p dir="auto"&gt; 关于公开项目评标在主观分上，尽可能需要设置评分标准的人多设置几个，避免选项只有0和其他，否则打分是要写说明的。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/14/</id><link href="https://blog.xcouture.cc/posts/14/" /><title>知否</title><updated>2025-07-11T05:43:04Z</updated><published>2025-07-11T05:43:04Z</published><category term="杂记" /><content type="html">&lt;p dir="auto"&gt;​	好久没有写博客了， 最近这段时间的我去干嘛了呢，当然是去找我人生中的另一半去了，在这段日子里面喜怒哀愁各种都有吧，但是在这其中让我感受最深的是一种特别的&lt;code class="notranslate"&gt;illness&lt;/code&gt;，&lt;code class="notranslate"&gt;depressive disorder（抑郁症）&lt;/code&gt;。&lt;/p&gt;
 &lt;p dir="auto"&gt;​	对我个人来说，我在此之前也有接触过抑郁症患者，当时的接触让我感觉好像和我们普通人没有区别，但是当我深入接触以后，发现一切没有这么简单，我对于抑郁症患者是表示同情的，因为我查阅了大量的书籍和数据，很多抑郁症的患者都是和童年以及当下的生活状态息息相关，抑郁症当然也有遗传的因素在，但是相对来说是偏少的。经过一段时间的接触，我甚至去想考一个心里咨询师的想法，现在越来越多的学校也好，公益活动活动等，都会设立一个心里咨询站，抑郁症我个人觉得是从心里-&amp;gt;精神-&amp;gt;生理，这一系列相互影响的，可以理解为一个&lt;code class="notranslate"&gt;CBT&lt;/code&gt;模型，行为、思维、感受三者的一个循环。&lt;/p&gt;
-&lt;section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="f881f234-51a6-40a0-864e-e0605894d9ad" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container"&gt;
-  &lt;div class="js-render-enrichment-target" data-json="{&amp;quot;data&amp;quot;:&amp;quot;graph LR\n    A[外部事件/触发] --&amp;gt; B[行为]\n    B --&amp;gt; C[思维]\n    C --&amp;gt; D[感受]\n    D --&amp;gt; B\n    D --&amp;gt; C\n    B --&amp;gt; D\n    C --&amp;gt; B\n\n    %% 关键注释\n    classDef red fill:#ffcccc,stroke:#f66;\n    classDef green fill:#ccffcc,stroke:#0c0;\n    classDef blue fill:#cce6ff,stroke:#06c;\n    \n    class A red;\n    class B green;\n    class C blue;\n    class D red;\n\n    %% 循环说明\n    subgraph 核心循环\n    B--&amp;gt;C--&amp;gt;D--&amp;gt;B\n    end\n\n    %% 强化标注\n    linkStyle 0,1,2,3 stroke:#333,stroke-width:2px;\n    linkStyle 4,5 stroke:#f66,stroke-width:1px,stroke-dasharray:5;\n&amp;quot;}" data-plain="graph LR
+&lt;pre data-lang="mermaid"&gt;&lt;code&gt;graph LR
     A[外部事件/触发] --&amp;gt; B[行为]
     B --&amp;gt; C[思维]
     C --&amp;gt; D[感受]
@@ -1562,48 +1560,7 @@ rules:
     %% 强化标注
     linkStyle 0,1,2,3 stroke:#333,stroke-width:2px;
     linkStyle 4,5 stroke:#f66,stroke-width:1px,stroke-dasharray:5;
-" dir="auto"&gt;
-    &lt;div class="render-plaintext-hidden" dir="auto"&gt;
-      &lt;pre lang="mermaid" aria-label="Raw mermaid code" class="notranslate"&gt;graph LR
-    A[外部事件/触发] --&amp;gt; B[行为]
-    B --&amp;gt; C[思维]
-    C --&amp;gt; D[感受]
-    D --&amp;gt; B
-    D --&amp;gt; C
-    B --&amp;gt; D
-    C --&amp;gt; B
-
-    %% 关键注释
-    classDef red fill:#ffcccc,stroke:#f66;
-    classDef green fill:#ccffcc,stroke:#0c0;
-    classDef blue fill:#cce6ff,stroke:#06c;
-    
-    class A red;
-    class B green;
-    class C blue;
-    class D red;
-
-    %% 循环说明
-    subgraph 核心循环
-    B--&amp;gt;C--&amp;gt;D--&amp;gt;B
-    end
-
-    %% 强化标注
-    linkStyle 0,1,2,3 stroke:#333,stroke-width:2px;
-    linkStyle 4,5 stroke:#f66,stroke-width:1px,stroke-dasharray:5;
-&lt;/pre&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-  &lt;span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation"&gt;
-    &lt;span data-view-component="true"&gt;
-  &lt;svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate"&gt;
-    &lt;circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"&gt;&lt;/circle&gt;
-    &lt;path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"&gt;&lt;/path&gt;
-&lt;/svg&gt;    &lt;span class="sr-only"&gt;Loading&lt;/span&gt;
-&lt;/span&gt;
-  &lt;/span&gt;
-&lt;/section&gt;
-
+&lt;/code&gt;&lt;/pre&gt;
 &lt;p dir="auto"&gt;​	    这种&lt;code class="notranslate"&gt;CBT&lt;/code&gt;模型也是最基础心理学应用场景，特别是对于抑郁症的人来说，经过我的接触，考虑问题的时候一定要站在他（她）的立场去思考问题，不管这个问题的对错，或者行为的对错，在处理事情的过程中如果你参与了，你觉得这种行为方式是不对的，请你不需要在当时表明你立场，你只需要在旁边的保持沉默即可，千万不能站在对立面，这样会瞬间激发他（她）的情绪，会让他（她）感受到伤害。&lt;/p&gt;
 &lt;p dir="auto"&gt;​	    抑郁症给我的个人感觉没有那么可怕，最难的是让我觉得如何帮助一个人状态走向正轨，摆脱心里和生理带来的伤害。从用药的减少到彻底剥脱药物，从一开始的躯体表现，到回归正常生活，从心里阴影到不再复发，这些东西我觉得不仅仅是心里医生或者是精神医生去研究的东西，而是我觉得我们每个人都应该学习的东西，不仅仅是为了他人，也是为了自己。&lt;/p&gt;
 &lt;p dir="auto"&gt;​	心灵就像是大海一样，蔚蓝浩瀚和波涛汹涌，希望每个人都能早日战胜自己的心魔，走出困境。&lt;/p&gt;
@@ -1626,8 +1583,8 @@ rules:
 &lt;p dir="auto"&gt;&lt;strong&gt;不会直接冲突&lt;/strong&gt;，但需注意 NAT 和路由规则。&lt;/p&gt;
 &lt;ul dir="auto"&gt;
 &lt;li&gt;
-&lt;p dir="auto"&gt;&lt;strong&gt;原因&lt;/strong&gt;：&lt;br&gt;
-Docker 容器的 IP 属于&lt;strong&gt;虚拟机内部的私有网络&lt;/strong&gt;，默认通过 NAT（网络地址转换）与外部通信。&lt;br&gt;
+&lt;p dir="auto"&gt;&lt;strong&gt;原因&lt;/strong&gt;：&lt;br/&gt;
+Docker 容器的 IP 属于&lt;strong&gt;虚拟机内部的私有网络&lt;/strong&gt;，默认通过 NAT（网络地址转换）与外部通信。&lt;br/&gt;
 当容器访问校园网或互联网时，流量会经过宿主机的 IP（即虚拟机的 IP）进行转发，因此：&lt;/p&gt;
 &lt;ul dir="auto"&gt;
 &lt;li&gt;校园网看到的流量源是&lt;strong&gt;虚拟机的 IP&lt;/strong&gt;，而非 Docker 容器的内部 IP。&lt;/li&gt;
@@ -1635,11 +1592,11 @@ Docker 容器的 IP 属于&lt;strong&gt;虚拟机内部的私有网络&lt;/stron
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;li&gt;
-&lt;p dir="auto"&gt;&lt;strong&gt;例外情况&lt;/strong&gt;：&lt;br&gt;
+&lt;p dir="auto"&gt;&lt;strong&gt;例外情况&lt;/strong&gt;：&lt;br/&gt;
 如果 Docker 容器配置为&lt;strong&gt;桥接模式&lt;/strong&gt;（直接使用宿主机网络），则容器的 IP 需要与校园网在同一物理网络中。此时若 Docker 的 IP 段与校园网冲突，才会导致问题（与之前的问题相同）。&lt;/p&gt;
 &lt;/li&gt;
 &lt;/ul&gt;
-&lt;hr&gt;
+&lt;hr/&gt;
 &lt;h3 dir="auto"&gt;&lt;strong&gt;2. 两个虚拟机之间的 Docker 业务会冲突吗？&lt;/strong&gt;&lt;/h3&gt;
 &lt;p dir="auto"&gt;&lt;strong&gt;可能会冲突&lt;/strong&gt;，具体取决于虚拟机之间的网络架构。&lt;/p&gt;
 &lt;h4 dir="auto"&gt;&lt;strong&gt;(1) 虚拟机网络隔离（默认情况）&lt;/strong&gt;&lt;/h4&gt;
@@ -1676,7 +1633,7 @@ Docker 容器的 IP 属于&lt;strong&gt;虚拟机内部的私有网络&lt;/stron
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;/ul&gt;
-&lt;hr&gt;
+&lt;hr/&gt;
 &lt;h3 dir="auto"&gt;&lt;strong&gt;3. 冲突场景总结&lt;/strong&gt;&lt;/h3&gt;
 &lt;markdown-accessiblity-table&gt;&lt;table role="table"&gt;
 &lt;thead&gt;
@@ -1709,7 +1666,7 @@ Docker 容器的 IP 属于&lt;strong&gt;虚拟机内部的私有网络&lt;/stron
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;&lt;/markdown-accessiblity-table&gt;
-&lt;hr&gt;
+&lt;hr/&gt;
 &lt;h3 dir="auto"&gt;&lt;strong&gt;4. 解决方案&lt;/strong&gt;&lt;/h3&gt;
 &lt;h4 dir="auto"&gt;&lt;strong&gt;(1) 保持默认配置（推荐）&lt;/strong&gt;&lt;/h4&gt;
 &lt;ul dir="auto"&gt;
@@ -1723,34 +1680,34 @@ Docker 容器的 IP 属于&lt;strong&gt;虚拟机内部的私有网络&lt;/stron
 &lt;/ul&gt;
 &lt;h4 dir="auto"&gt;&lt;strong&gt;(3) 使用 Docker Overlay 网络（跨主机通信）&lt;/strong&gt;&lt;/h4&gt;
 &lt;p dir="auto"&gt;如果需要在多个虚拟机之间构建容器集群（如 Kubernetes），可使用 Docker 的 &lt;strong&gt;Overlay 网络&lt;/strong&gt;，自动管理跨主机通信和 IP 分配：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 在 Swarm 模式下创建 Overlay 网络
-docker network create --driver overlay my_overlay_net"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 在 Swarm 模式下创建 Overlay 网络&lt;/span&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="# 在 Swarm 模式下创建 Overlay 网络
+docker network create --driver overlay my_overlay_net" dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 在 Swarm 模式下创建 Overlay 网络&lt;/span&gt;
 docker network create --driver overlay my_overlay_net&lt;/pre&gt;&lt;/div&gt;
 &lt;h4 dir="auto"&gt;&lt;strong&gt;(4) 避免手动指定重复 IP&lt;/strong&gt;&lt;/h4&gt;
 &lt;p dir="auto"&gt;若需手动管理容器 IP，确保不同虚拟机中的容器 IP 不重复：&lt;/p&gt;
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="docker run --ip 10.0.0.100 ..."&gt;&lt;pre class="notranslate"&gt;docker run --ip 10.0.0.100 ...&lt;/pre&gt;&lt;/div&gt;
-&lt;hr&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="docker run --ip 10.0.0.100 ..." dir="auto"&gt;&lt;pre class="notranslate"&gt;docker run --ip 10.0.0.100 ...&lt;/pre&gt;&lt;/div&gt;
+&lt;hr/&gt;
 &lt;h3 dir="auto"&gt;&lt;strong&gt;5. 验证方法&lt;/strong&gt;&lt;/h3&gt;
 &lt;ul dir="auto"&gt;
 &lt;li&gt;&lt;strong&gt;查看容器 IP&lt;/strong&gt;：
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="docker inspect &amp;lt;容器ID&amp;gt; | grep IPAddress"&gt;&lt;pre class="notranslate"&gt;docker inspect &lt;span class="pl-k"&gt;&amp;lt;&lt;/span&gt;容器ID&lt;span class="pl-k"&gt;&amp;gt;&lt;/span&gt; &lt;span class="pl-k"&gt;|&lt;/span&gt; grep IPAddress&lt;/pre&gt;&lt;/div&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="docker inspect &amp;lt;容器ID&amp;gt; | grep IPAddress" dir="auto"&gt;&lt;pre class="notranslate"&gt;docker inspect &lt;span class="pl-k"&gt;&amp;lt;&lt;/span&gt;容器ID&lt;span class="pl-k"&gt;&amp;gt;&lt;/span&gt; &lt;span class="pl-k"&gt;|&lt;/span&gt; grep IPAddress&lt;/pre&gt;&lt;/div&gt;
 &lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;测试跨虚拟机通信&lt;/strong&gt;：
-&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 在 VM1 中 ping VM2 的容器 IP（需确保网络互通）
-docker run --rm alpine ping &amp;lt;VM2容器IP&amp;gt;"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 在 VM1 中 ping VM2 的容器 IP（需确保网络互通）&lt;/span&gt;
+&lt;div class="highlight highlight-source-shell notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="# 在 VM1 中 ping VM2 的容器 IP（需确保网络互通）
+docker run --rm alpine ping &amp;lt;VM2容器IP&amp;gt;" dir="auto"&gt;&lt;pre class="notranslate"&gt;&lt;span class="pl-c"&gt;&lt;span class="pl-c"&gt;#&lt;/span&gt; 在 VM1 中 ping VM2 的容器 IP（需确保网络互通）&lt;/span&gt;
 docker run --rm alpine ping &lt;span class="pl-k"&gt;&amp;lt;&lt;/span&gt;VM2容器IP&lt;span class="pl-k"&gt;&amp;gt;&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;/li&gt;
 &lt;/ul&gt;
-&lt;hr&gt;
+&lt;hr/&gt;
 &lt;h3 dir="auto"&gt;&lt;strong&gt;总结&lt;/strong&gt;&lt;/h3&gt;
 &lt;ul dir="auto"&gt;
 &lt;li&gt;&lt;strong&gt;与校园网的冲突&lt;/strong&gt;：只要 Docker 不使用校园网的 IP 段，默认不会冲突。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;虚拟机间冲突&lt;/strong&gt;：仅在虚拟机互联且 Docker 使用相同 IP 段时可能发生。通过隔离网络或分配不同网段即可规避。&lt;/li&gt;
-&lt;/ul&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/11/</id><link href="https://blog.xcouture.cc/posts/11/" /><title>Running</title><updated>2025-05-08T11:18:25Z</updated><published>2025-05-08T11:14:33Z</published><category term="随笔" /><content type="html">&lt;p dir="auto"&gt; 中午休息的时候没什么事情，对自己的跑步页面进行更新，与其说是更新，更不如说直接拿着大佬更新好的代码，然后自己进行CV，这样进行更新，今年的自己的目标是1000公里，截止到目前，我跑了不到100公里，距离自己的目标还是相差很远，&lt;br&gt;
-&lt;a target="_blank" rel="noopener noreferrer" href="https://private-user-images.githubusercontent.com/62696030/441680957-fa4ae24e-bc1e-4882-9bf9-98d25ec25daf.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTcxMzA0MTksIm5iZiI6MTc5NzEzMDExOSwicGF0aCI6Ii82MjY5NjAzMC80NDE2ODA5NTctZmE0YWUyNGUtYmMxZS00ODgyLTliZjktOThkMjVlYzI1ZGFmLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjEyMTMlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMjEzVDAyNDgzOVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTVhMWIwM2ZlNzUzNGU2OWE2NmY1ZGIyZmY0NTU0NTlkNTkxODBlMDUyYTI2NTRlNjQ3ZjAxYzQ4ZjFmMjRjM2UmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.s4ahcxpLbcZAinpgcWfHM8L1BH5Ves_4OPv5cy5Vxl8"&gt;&lt;img src="https://private-user-images.githubusercontent.com/62696030/441680957-fa4ae24e-bc1e-4882-9bf9-98d25ec25daf.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTcxMzA0MTksIm5iZiI6MTc5NzEzMDExOSwicGF0aCI6Ii82MjY5NjAzMC80NDE2ODA5NTctZmE0YWUyNGUtYmMxZS00ODgyLTliZjktOThkMjVlYzI1ZGFmLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjEyMTMlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMjEzVDAyNDgzOVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTVhMWIwM2ZlNzUzNGU2OWE2NmY1ZGIyZmY0NTU0NTlkNTkxODBlMDUyYTI2NTRlNjQ3ZjAxYzQ4ZjFmMjRjM2UmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.s4ahcxpLbcZAinpgcWfHM8L1BH5Ves_4OPv5cy5Vxl8" alt="Image" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;br&gt;
- 感觉自己现在是堕落了，没有一个很强的意志力去坚持，前几天去爬山，明显感觉自己的腿部力量和核心力量在下降，髂胫束开始有些疼，之前我跑了500公里都没有疼过，没想到爬山还没有爬完就开始疼了。终究还是自己的肌肉群下去了，肌肉就是这样用进废退罢了。&lt;br&gt;
-&lt;a target="_blank" rel="noopener noreferrer" href="https://private-user-images.githubusercontent.com/62696030/441681114-ba58e752-f76f-4614-96fd-85de5739bd23.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTcxMzA0MTksIm5iZiI6MTc5NzEzMDExOSwicGF0aCI6Ii82MjY5NjAzMC80NDE2ODExMTQtYmE1OGU3NTItZjc2Zi00NjE0LTk2ZmQtODVkZTU3MzliZDIzLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjEyMTMlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMjEzVDAyNDgzOVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTU3OTg5MTk3MTI2YzdkMmZiMTE2NGRiODg2Y2RmMjJiYTllYWQ1YjBlMWE4YjIyMzU0NzEwYTZmNmU5Zjc3YTYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.hGkvdq7tGCgPPAFq9hJC8NRuljR6yVxG0LEo2fQqic4"&gt;&lt;img src="https://private-user-images.githubusercontent.com/62696030/441681114-ba58e752-f76f-4614-96fd-85de5739bd23.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTcxMzA0MTksIm5iZiI6MTc5NzEzMDExOSwicGF0aCI6Ii82MjY5NjAzMC80NDE2ODExMTQtYmE1OGU3NTItZjc2Zi00NjE0LTk2ZmQtODVkZTU3MzliZDIzLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjEyMTMlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMjEzVDAyNDgzOVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTU3OTg5MTk3MTI2YzdkMmZiMTE2NGRiODg2Y2RmMjJiYTllYWQ1YjBlMWE4YjIyMzU0NzEwYTZmNmU5Zjc3YTYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.hGkvdq7tGCgPPAFq9hJC8NRuljR6yVxG0LEo2fQqic4" alt="Image" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;br&gt;
- 自己确实也要拾起来了，早睡早起进行跑步，或者是晚上进行跑步，多种方式，但是终究还是需要自己去坚持的，希望有一天我能跑到10000公里，那一天很快，也很长。&lt;br&gt;
+&lt;/ul&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/11/</id><link href="https://blog.xcouture.cc/posts/11/" /><title>Running</title><updated>2025-05-08T11:18:25Z</updated><published>2025-05-08T11:14:33Z</published><category term="随笔" /><content type="html">&lt;p dir="auto"&gt; 中午休息的时候没什么事情，对自己的跑步页面进行更新，与其说是更新，更不如说直接拿着大佬更新好的代码，然后自己进行CV，这样进行更新，今年的自己的目标是1000公里，截止到目前，我跑了不到100公里，距离自己的目标还是相差很远，&lt;br/&gt;
+&lt;a href="https://blog.xcouture.cc/assets/images/5daebe3af90cfe72ed62-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="Image" decoding="async" height="2880" loading="eager" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/5daebe3af90cfe72ed62-1600.webp" width="5120"/&gt;&lt;/a&gt;&lt;br/&gt;
+ 感觉自己现在是堕落了，没有一个很强的意志力去坚持，前几天去爬山，明显感觉自己的腿部力量和核心力量在下降，髂胫束开始有些疼，之前我跑了500公里都没有疼过，没想到爬山还没有爬完就开始疼了。终究还是自己的肌肉群下去了，肌肉就是这样用进废退罢了。&lt;br/&gt;
+&lt;a href="https://blog.xcouture.cc/assets/images/5daebe3af90cfe72ed62-1600.webp" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="Image" decoding="async" height="2880" loading="lazy" sizes="(max-width: 600px) calc(100vw - 40px), 720px" src="https://blog.xcouture.cc/assets/images/5daebe3af90cfe72ed62-1600.webp" width="5120"/&gt;&lt;/a&gt;&lt;br/&gt;
+ 自己确实也要拾起来了，早睡早起进行跑步，或者是晚上进行跑步，多种方式，但是终究还是需要自己去坚持的，希望有一天我能跑到10000公里，那一天很快，也很长。&lt;br/&gt;
  烦心的事情自己就不去想了，随遇而安~&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/10/</id><link href="https://blog.xcouture.cc/posts/10/" /><title>喝大学室友的喜酒</title><updated>2025-09-29T04:49:54Z</updated><published>2025-02-12T07:02:31Z</published><category term="随笔" /><content type="html">&lt;blockquote&gt;
 &lt;p dir="auto"&gt;男人的一生情谊有三种：同过窗，扛过枪，嫖过娼，当然我与室友的情谊就是第一种。&lt;/p&gt;
 &lt;/blockquote&gt;
@@ -1765,7 +1722,7 @@ docker run --rm alpine ping &lt;span class="pl-k"&gt;&amp;lt;&lt;/span&gt;VM2容
 &lt;p dir="auto"&gt;​	首先给光猫改成桥接，然后下面加了个软路由，通过软路由进行拨号上网。&lt;/p&gt;
 &lt;p dir="auto"&gt;​	其次两个路由器连接软路由，路由改成&lt;code class="notranslate"&gt;AP&lt;/code&gt;模式，进行有线中继。&lt;/p&gt;
 &lt;p dir="auto"&gt;​	最后进行测试，有线网络电脑&lt;code class="notranslate"&gt;ping&lt;/code&gt;是正常的，不跳&lt;code class="notranslate"&gt;ping&lt;/code&gt;，但是手机和电脑无线还是跳&lt;code class="notranslate"&gt;ping&lt;/code&gt;，我尝试修改路由器的信道，但是发现问题还是没有解决。&lt;/p&gt;
-&lt;p dir="auto"&gt;&lt;a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/f6d7290de59e05dd8fd7ed131b813d6fe12f0c4858023b5a75a460e70d12678c/68747470733a2f2f73332e716a71712e636e2f35302f363739316134333934343835352e7765627021636f6c6f72"&gt;&lt;img src="https://camo.githubusercontent.com/f6d7290de59e05dd8fd7ed131b813d6fe12f0c4858023b5a75a460e70d12678c/68747470733a2f2f73332e716a71712e636e2f35302f363739316134333934343835352e7765627021636f6c6f72" alt="" data-canonical-src="https://s3.qjqq.cn/50/6791a43944855.webp!color" style="max-width: 100%;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p dir="auto"&gt;&lt;a href="https://camo.githubusercontent.com/f6d7290de59e05dd8fd7ed131b813d6fe12f0c4858023b5a75a460e70d12678c/68747470733a2f2f73332e716a71712e636e2f35302f363739316134333934343835352e7765627021636f6c6f72" rel="noopener noreferrer" target="_blank"&gt;&lt;img alt="" decoding="async" loading="eager" src="https://s3.qjqq.cn/50/6791a43944855.webp!color"/&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p dir="auto"&gt;​	图中就是无线&lt;code class="notranslate"&gt;ping&lt;/code&gt;的问题，内网发现还是严重跳&lt;code class="notranslate"&gt;ping&lt;/code&gt;，不知道各位大佬有啥思路和想法让我去排查问题，目前就是能用就行，也没找到这个问题到底是什么产生的，我怀疑是路由器的AP模式问题。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/8/</id><link href="https://blog.xcouture.cc/posts/8/" /><title>2024从那里写呢</title><updated>2025-01-19T02:26:01Z</updated><published>2025-01-19T01:48:17Z</published><category term="总结" /><content type="html">&lt;blockquote&gt;
 &lt;p dir="auto"&gt;光阴似箭催人老，日月如梭趱少年。&lt;/p&gt;
 &lt;/blockquote&gt;
@@ -1782,35 +1739,35 @@ docker run --rm alpine ping &lt;span class="pl-k"&gt;&amp;lt;&lt;/span&gt;VM2容
 &lt;p dir="auto"&gt; 这次网络事故真的是看不起眼的问题，导致了生产事故的产生，真的是吃一堑长一智因为想弄清除问题真正产生的原因，自己也是用&lt;code class="notranslate"&gt;AI&lt;/code&gt;和浏览器去查询了一下&lt;code class="notranslate"&gt;Windows&lt;/code&gt;和&lt;code class="notranslate"&gt;Linux&lt;/code&gt;网络规则，具体可以参考下面说明。&lt;/p&gt;
 &lt;p dir="auto"&gt; 这篇博客就到这里，真的是一次很看不眼的问题引起的生产事故，到此这个问题结束，不说了，该收拾东西回家，下班了~&lt;/p&gt;
 &lt;p dir="auto"&gt;在给网关配置IP地址时，Linux和Windows的行为差异主要源于两者在网络栈实现和路由处理机制上的不同。以下是对这一问题的详细分析：&lt;/p&gt;
-&lt;hr&gt;
+&lt;hr/&gt;
 &lt;h3 dir="auto"&gt;1. &lt;strong&gt;Linux 的环路问题&lt;/strong&gt;&lt;/h3&gt;
 &lt;p dir="auto"&gt;在Linux中，如果将网关的IP地址配置为本机的一个接口IP，可能会导致路由环路。原因如下：&lt;/p&gt;
 &lt;ul dir="auto"&gt;
-&lt;li&gt;&lt;strong&gt;路由表处理机制&lt;/strong&gt;：&lt;br&gt;
+&lt;li&gt;&lt;strong&gt;路由表处理机制&lt;/strong&gt;：&lt;br/&gt;
 Linux的路由表会明确指定网关地址，如果网关地址是本机接口IP，数据包会被发送到本机，而不是外部网络。这会导致数据包在本地循环，无法正确转发。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;ARP 请求&lt;/strong&gt;：&lt;br&gt;
+&lt;li&gt;&lt;strong&gt;ARP 请求&lt;/strong&gt;：&lt;br/&gt;
 当Linux尝试将数据包发送到网关时，会发送ARP请求来解析网关的MAC地址。如果网关IP是本机接口IP，ARP请求会解析到本机，导致数据包被送回本机，形成环路。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;默认行为&lt;/strong&gt;：&lt;br&gt;
+&lt;li&gt;&lt;strong&gt;默认行为&lt;/strong&gt;：&lt;br/&gt;
 Linux默认不会检查网关IP是否为本机接口IP，因此容易因配置错误引发环路。&lt;/li&gt;
 &lt;/ul&gt;
-&lt;hr&gt;
+&lt;hr/&gt;
 &lt;h3 dir="auto"&gt;2. &lt;strong&gt;Windows 的环路避免机制&lt;/strong&gt;&lt;/h3&gt;
 &lt;p dir="auto"&gt;Windows在网络栈实现上对网关配置有更强的检查和保护机制，因此不容易出现环路问题。原因如下：&lt;/p&gt;
 &lt;ul dir="auto"&gt;
-&lt;li&gt;&lt;strong&gt;网关IP检查&lt;/strong&gt;：&lt;br&gt;
+&lt;li&gt;&lt;strong&gt;网关IP检查&lt;/strong&gt;：&lt;br/&gt;
 Windows在配置网关时会检查网关IP是否为本机接口IP。如果检测到网关IP是本机IP，Windows会拒绝该配置或忽略该网关，从而避免环路。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;路由优先级&lt;/strong&gt;：&lt;br&gt;
+&lt;li&gt;&lt;strong&gt;路由优先级&lt;/strong&gt;：&lt;br/&gt;
 Windows的路由表处理机制会优先处理直连路由（即本机接口所在的网络），而不是通过网关转发。如果网关IP是本机接口IP，Windows会优先将数据包发送到本地接口，而不是尝试通过网关转发。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;ARP 处理&lt;/strong&gt;：&lt;br&gt;
+&lt;li&gt;&lt;strong&gt;ARP 处理&lt;/strong&gt;：&lt;br/&gt;
 Windows的ARP处理机制更加智能，能够避免将网关IP解析为本机MAC地址，从而防止数据包在本地循环。&lt;/li&gt;
 &lt;/ul&gt;
-&lt;hr&gt;
+&lt;hr/&gt;
 &lt;h3 dir="auto"&gt;3. &lt;strong&gt;根本原因&lt;/strong&gt;&lt;/h3&gt;
 &lt;ul dir="auto"&gt;
 &lt;li&gt;&lt;strong&gt;Linux&lt;/strong&gt;：更注重灵活性和可配置性，允许用户自由配置路由和网关，但需要用户对网络配置有深入理解，否则容易引发问题。&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Windows&lt;/strong&gt;：更注重用户体验和安全性，内置了许多检查和保护机制，防止用户因配置错误导致网络问题。&lt;/li&gt;
 &lt;/ul&gt;
-&lt;hr&gt;
+&lt;hr/&gt;
 &lt;h3 dir="auto"&gt;4. &lt;strong&gt;如何避免Linux中的环路问题&lt;/strong&gt;&lt;/h3&gt;
 &lt;p dir="auto"&gt;如果在Linux中需要避免因网关配置导致的环路问题，可以采取以下措施：&lt;/p&gt;
 &lt;ul dir="auto"&gt;
@@ -1833,7 +1790,7 @@ sysctl -w net.ipv4.conf.default.rp_filter=1
 &lt;p dir="auto"&gt;&lt;strong&gt;使用防火墙规则&lt;/strong&gt;：通过&lt;code class="notranslate"&gt;iptables&lt;/code&gt;或&lt;code class="notranslate"&gt;nftables&lt;/code&gt;限制数据包的流向，防止环路。&lt;/p&gt;
 &lt;/li&gt;
 &lt;/ul&gt;
-&lt;hr&gt;
+&lt;hr/&gt;
 &lt;h3 dir="auto"&gt;总结&lt;/h3&gt;
 &lt;p dir="auto"&gt;Windows和Linux在网关IP配置上的行为差异，主要源于两者在网络栈实现和路由处理机制上的不同。Windows通过内置的检查和保护机制避免了环路问题，而Linux则更依赖用户的配置和管理能力。为了避免Linux中的环路问题，用户需要仔细检查网关配置，并采取适当的防护措施。&lt;/p&gt;</content></entry><entry><id>https://blog.xcouture.cc/posts/6/</id><link href="https://blog.xcouture.cc/posts/6/" /><title>关于我</title><updated>2025-01-09T12:21:40Z</updated><published>2025-01-09T12:21:40Z</published><category term="About Me" /><content type="html">&lt;h3 dir="auto"&gt;简介&lt;/h3&gt;
 &lt;ul dir="auto"&gt;

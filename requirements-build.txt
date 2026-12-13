@@ -1,2 +1,4 @@
 beautifulsoup4==4.13.4
 Pillow==11.3.0
+rcssmin==1.2.1
+rjsmin==1.2.4

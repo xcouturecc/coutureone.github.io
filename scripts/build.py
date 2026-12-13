@@ -2,6 +2,9 @@
 """Generate a static blog from public GitHub Issues; publish only after success."""
 from __future__ import annotations
 import argparse
+import xml.etree.ElementTree as ET
+from rcssmin import cssmin
+from rjsmin import jsmin
 import hashlib
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -187,13 +190,19 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
+def asset_bytes(name):
+    source = ROOT / 'site' / name
+    transform = {'.css': cssmin, '.js': jsmin}.get(source.suffix)
+    return transform(source.read_text()).encode() if transform else source.read_bytes()
+
+
 def asset_url(name):
     source = ROOT / 'site' / name
-    digest = hashlib.sha256(source.read_bytes()).hexdigest()[:12]
+    digest = hashlib.sha256(asset_bytes(name)).hexdigest()[:12]
     return f'/assets/{source.stem}.{digest}{source.suffix}'
 
 
-def page(title, body, path='/', description='用于记录一些琐碎', article=None):
+def page(title, body, path='/', description='用于记录一些琐碎', article=None, cover='/assets/share.png'):
     footer = f'''<div id="footer">© {datetime.now(ZoneInfo('Asia/Shanghai')).year} Couture's Blog. Powered by <a href="https://github.com/LoeiFy/Mirror" target="_blank" rel="noopener noreferrer">Mirror</a> . <a href="https://github.com/{REPO}/issues" target="_blank" rel="noopener noreferrer">Source</a></div>'''
     body = body.replace('<!-- site-footer -->', footer)
     meta = ''
@@ -203,6 +212,7 @@ def page(title, body, path='/', description='用于记录一些琐碎', article=
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(description[:160])}">
 <link rel="canonical" href="{ORIGIN}{path}"><meta property="og:title" content="{esc(title)}"><meta property="og:url" content="{ORIGIN}{path}">{meta}
+<meta property="og:description" content="{esc(description[:160])}"><meta property="og:image" content="{ORIGIN if cover.startswith('/') else ''}{cover}"><meta name="twitter:card" content="summary">
 <link rel="icon" href="{asset_url('favicon.svg')}" type="image/svg+xml"><link rel="alternate" type="application/atom+xml" title="RSS" href="/feed.xml">
 <script src="{asset_url('theme-init.js')}"></script><link rel="stylesheet" href="{asset_url('base.css')}"><link rel="stylesheet" href="{asset_url('theme.css')}">
 <script src="{asset_url('runtime.js')}" defer></script></head><body>
@@ -245,10 +255,14 @@ def build(output, issues, images=True):
     (output / 'assets').mkdir(parents=True, exist_ok=True)
     for name in ['base.css', 'theme.css', 'runtime.js', 'favicon.svg', 'theme-init.js', 'LICENSE-Mirror.txt', 'LICENSE-github-markdown-css.txt']:
         destination = asset_url(name).split('/')[-1] if name.endswith(('.css', '.js', '.svg')) else name
-        shutil.copy2(ROOT / 'site' / name, output / 'assets' / destination)
+        (output / 'assets' / destination).write_bytes(asset_bytes(name))
     user = issues[0]['user']
     avatar = assets.image(user['avatar_url'] + '&s=200')
     avatar_src = avatar['src'] if avatar else user['avatar_url']
+    if avatar:
+        with Image.open(output / avatar_src.lstrip('/')) as picture:
+            picture.convert('RGB').save(output / 'assets/share.png', optimize=True)
+    cover = '/assets/share.png' if avatar else avatar_src
     social_links = [
         ('github', 'GitHub', f'https://github.com/{AUTHOR}'),
         ('email', 'Email', 'mailto:couturecome@gmail.com'),
@@ -279,7 +293,7 @@ def build(output, issues, images=True):
             pagination += f'<a class="button" href="/page/{n+1}/">Next</a>'
         path = '/' if n == 1 else f'/page/{n}/'
         body = profile + '<div id="posts">' + ''.join(rows) + pagination + '<!-- site-footer --></div>'
-        write(output, 'index.html' if n == 1 else f'page/{n}/index.html', page("Couture's Blog", body, path))
+        write(output, 'index.html' if n == 1 else f'page/{n}/index.html', page("Couture's Blog", body, path, cover=cover))
     for issue in issues:
         number = issue['number']
         content = render_content(issue['body_html'], assets, number)
@@ -288,10 +302,26 @@ def build(output, issues, images=True):
         github = issue['html_url']
         comments_control = f'<button type="button" class="button load-comments" data-count="{issue["comments"]}">View Comments ({issue["comments"]})</button>' if issue['comments'] else f'<a class="button" href="{github}#new_comment_field" target="_blank" rel="noopener noreferrer">Add Comments</a>'
         body = f'''<article id="post"><a class="back" href="/" aria-label="返回">{(ROOT / "site/icons/back.svg").read_text()}</a><h1>{esc(issue['title'])}</h1><p>Updated at<span>{display_date(issue['updated_at'])}</span></p><div class="markdown-body">{content}</div><div class="labels">{labels}</div><section id="comments" data-issue="{number}" aria-label="评论"><div class="comments-actions">{comments_control}</div><div class="comments-list" aria-live="polite"></div><!-- site-footer --></section></article>'''
-        write(output, f'posts/{number}/index.html', page(issue['title'] + " - Couture's Blog", body, f'/posts/{number}/', plain, issue))
-    feed = request(f'https://raw.githubusercontent.com/{REPO}/master/feed.xml').decode()
-    feed = re.sub(r'https://blog\.xcouture\.cc/#/posts/(\d+)', r'https://blog.xcouture.cc/posts/\1/', feed)
-    write(output, 'feed.xml', feed)
+        write(output, f'posts/{number}/index.html', page(issue['title'] + " - Couture's Blog", body, f'/posts/{number}/', plain, issue, cover))
+    # Use the same issue snapshot for Atom and HTML, preserving existing entry IDs.
+    feed = ET.Element('feed', xmlns='http://www.w3.org/2005/Atom')
+    ET.SubElement(feed, 'id').text = ORIGIN
+    ET.SubElement(feed, 'title').text = "Couture's Blog"
+    ET.SubElement(feed, 'updated').text = max(i['updated_at'] for i in issues)
+    ET.SubElement(ET.SubElement(feed, 'author'), 'name').text = 'Couture'
+    ET.SubElement(feed, 'link', href=ORIGIN + '/')
+    ET.SubElement(feed, 'link', href=ORIGIN + '/feed.xml', rel='self')
+    for issue in issues:
+        entry = ET.SubElement(feed, 'entry')
+        url = f"{ORIGIN}/posts/{issue['number']}/"
+        ET.SubElement(entry, 'id').text = url
+        ET.SubElement(entry, 'link', href=url)
+        for field, key in [('title','title'), ('updated','updated_at'), ('published','created_at')]:
+            ET.SubElement(entry, field).text = issue[key]
+        for label in issue['labels']:
+            ET.SubElement(entry, 'category', term=label['name'])
+        ET.SubElement(entry, 'content', type='html').text = issue['body_html']
+    write(output, 'feed.xml', ET.tostring(feed, encoding='unicode'))
     urls = ['/'] + [f'/posts/{i["number"]}/' for i in issues]
     write(output, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{ORIGIN}{p}</loc></url>' for p in urls) + '</urlset>')
     write(output, 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')

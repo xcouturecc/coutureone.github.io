@@ -35,3 +35,17 @@ for path in files:
         assert image.get('decoding') == 'async'
         images += 1
 print(f'PASS: {len(files)} pages, all internal links/assets, {images} article images, no client credentials')
+
+import xml.etree.ElementTree as ET
+import hashlib
+feed = ET.parse(root / 'feed.xml')
+entries = feed.findall('{*}entry')
+ids = {item.findtext('{*}id') for item in entries}
+assert len(entries) == len(ids) == report['articles']
+assert ids == {'https://blog.xcouture.cc/posts/' + p.parent.name + '/' for p in root.glob('posts/*/index.html')}
+for p in (root / 'assets').iterdir():
+    if p.suffix in ('.css', '.js', '.svg'):
+        assert hashlib.sha256(p.read_bytes()).hexdigest()[:12] == p.name.split('.')[1]
+    if p.suffix == '.js':
+        subprocess.run(['node', '--check', p], check=True)
+print('PASS: Atom entries, asset hashes and JavaScript syntax')

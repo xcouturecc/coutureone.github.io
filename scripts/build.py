@@ -192,6 +192,8 @@ def esc(value):
 
 def asset_bytes(name):
     source = ROOT / 'site' / name
+    if name == 'runtime.js':
+        return asset_bytes('common.js') + b';' + jsmin(source.read_text()).encode()
     transform = {'.css': cssmin, '.js': jsmin}.get(source.suffix)
     return transform(source.read_text()).encode() if transform else source.read_bytes()
 
@@ -202,7 +204,23 @@ def asset_url(name):
     return f'/assets/versioned/{source.stem}.{digest}{source.suffix}'
 
 
+def page_assets(article):
+    init = asset_bytes('theme-init.js').decode()
+    head = f'<script>{init}</script>'
+    if article:
+        css = (asset_bytes('base.css') + asset_bytes('theme.css')).decode()
+        head += f'<style>{css}</style>'
+        return head + f'<script src="{asset_url("runtime.js")}" defer></script>', ''
+    # Skip the GitHub markdown stylesheet on pages without article bodies.
+    base = (ROOT / 'site/base.css').read_text()
+    layout = base[base.index('html,\nbody {'):]
+    css = cssmin(layout) + asset_bytes('theme.css').decode()
+    js = asset_bytes('common.js').decode() + ';' + asset_bytes('prefetch.js').decode()
+    return head + f'<style>{css}</style>', f'<script>{js}</script>'
+
+
 def page(title, body, path='/', description='用于记录一些琐碎', article=None, cover='/assets/share.png'):
+    head, tail = page_assets(article)
     footer = f'''<div id="footer">© {datetime.now(ZoneInfo('Asia/Shanghai')).year} Couture's Blog. Powered by <a href="https://github.com/LoeiFy/Mirror" target="_blank" rel="noopener noreferrer">Mirror</a> . <a href="https://github.com/{REPO}/issues" target="_blank" rel="noopener noreferrer">Source</a></div>'''
     body = body.replace('<!-- site-footer -->', footer)
     meta = ''
@@ -214,11 +232,10 @@ def page(title, body, path='/', description='用于记录一些琐碎', article=
 <link rel="canonical" href="{ORIGIN}{path}"><meta property="og:title" content="{esc(title)}"><meta property="og:url" content="{ORIGIN}{path}">{meta}
 <meta property="og:description" content="{esc(description[:160])}"><meta property="og:image" content="{ORIGIN if cover.startswith('/') else ''}{cover}"><meta name="twitter:card" content="summary">
 <link rel="icon" href="{asset_url('favicon.svg')}" type="image/svg+xml"><link rel="alternate" type="application/atom+xml" title="RSS" href="/feed.xml">
-<script src="{asset_url('theme-init.js')}"></script><link rel="stylesheet" href="{asset_url('base.css')}"><link rel="stylesheet" href="{asset_url('theme.css')}">
-<script src="{asset_url('runtime.js')}" defer></script></head><body>
+{head}</head><body>
 <button class="theme-toggle" id="theme-toggle" aria-label="切换明暗主题"><span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></span><span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg></span></button>
 <main class="page {'single' if article else 'home'}"><div>{body}</div></main>
-</body></html>'''
+{tail}</body></html>'''
 
 
 def write(output, path, text):
@@ -278,7 +295,7 @@ def build(output, issues, images=True):
         svg = (ROOT / 'site/icons' / (icon + '.svg')).read_text()
         social.append(f'<a href="{esc(url)}" aria-label="{label}" title="{label}"{target}>{svg}</a>')
     social = ''.join(social)
-    profile = f'''<div id="user"><a href="/"><img src="{esc(avatar_src)}" width="100" height="100" alt="Couture" decoding="async"></a><h1>Couture</h1><p>Persistence is the most valuable thing</p><div class="social" aria-label="社交链接">{social}</div></div>'''
+    profile = f'''<div id="user"><a href="/"><img src="{esc(avatar_src)}" width="100" height="100" alt="Couture" fetchpriority="high" decoding="async"></a><h1>Couture</h1><p>Persistence is the most valuable thing</p><div class="social" aria-label="社交链接">{social}</div></div>'''
     count = (len(issues) + PER_PAGE - 1) // PER_PAGE
     for n in range(1, count + 1):
         rows = []

@@ -389,7 +389,7 @@
     }
 
     /* 行内代码样式 */
-    :not(pre) > code, code {
+    code:not(pre code) {
       background: var(--inline-code-bg) !important;
       color: var(--inline-code-text) !important;
       padding: 2px 6px;
@@ -407,11 +407,14 @@
     }
 
     .markdown-body pre code {
+      border: 0 !important;
+      padding: 0;
+      border-radius: 0;
       color: var(--code-text) !important;
       background: transparent !important;
     }
 
-    .markdown-body code {
+    .markdown-body code:not(pre code) {
       background: var(--inline-code-bg) !important;
       color: var(--inline-code-text) !important;
       border: 1px solid var(--code-border) !important;

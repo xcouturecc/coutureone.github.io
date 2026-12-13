@@ -253,7 +253,7 @@ def build(output, issues, images=True):
         assets.images.update({url: None for url in unavailable})
         assets.stats['external'] = len(unavailable)
     (output / 'assets/versioned').mkdir(parents=True, exist_ok=True)
-    for name in ['base.css', 'theme.css', 'runtime.js', 'favicon.svg', 'theme-init.js', 'LICENSE-Mirror.txt', 'LICENSE-github-markdown-css.txt']:
+    for name in ['base.css', 'theme.css', 'search.js', 'runtime.js', 'favicon.svg', 'theme-init.js', 'LICENSE-Mirror.txt', 'LICENSE-github-markdown-css.txt']:
         destination = asset_url(name)[len('/assets/'):] if name.endswith(('.css', '.js', '.svg')) else name
         (output / 'assets' / destination).write_bytes(asset_bytes(name))
     user = issues[0]['user']
@@ -332,12 +332,17 @@ def build(output, issues, images=True):
             ET.SubElement(entry, 'category', term=label['name'])
         ET.SubElement(entry, 'content', type='html').text = feed_content[issue['number']]
     write(output, 'feed.xml', ET.tostring(feed, encoding='unicode'))
-    urls = ['/'] + [f'/posts/{i["number"]}/' for i in issues]
+    if __package__ or __name__ != '__main__':
+        from scripts.library import enhance
+    else:
+        from library import enhance
+    extra = enhance(output, api, REPO, ORIGIN, asset_url('search.js'))
+    urls = extra + ['/'] + [f'/posts/{i["number"]}/' for i in issues]
     write(output, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{ORIGIN}{p}</loc></url>' for p in urls) + '</urlset>')
     write(output, 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')
     # Cursors in historical RSS/browser links retain a usable pagination destination.
     write(output, 'assets/legacy-pages.json', json.dumps({'__count': count, **{i['created_at']: n // PER_PAGE + 1 for n, i in enumerate(issues)}}))
-    report = {'articles': len(issues), 'pages': count, 'images': assets.stats}
+    report = {'articles': len(issues), 'pages': count + len(extra), 'images': assets.stats}
     write(output, 'build-report.json', json.dumps(report, indent=2))
     return report
 

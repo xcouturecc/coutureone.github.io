@@ -554,7 +554,7 @@ document.querySelectorAll('.load-comments').forEach(button => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
     try {
-      const response = await fetch(`https://api.github.com/repos/xcouturecc/gitblog/issues/${section.dataset.issue}/comments?per_page=20&page=${page}`, { signal: controller.signal, headers: { Accept: 'application/vnd.github.full+json' } });
+      const response = await fetch(`/comments/${section.dataset.issue}/${page}.json`, {signal: controller.signal});
       if (!response.ok) throw new Error('Comments unavailable');
       const comments = await response.json();
       list.querySelector('.comments-status')?.remove();

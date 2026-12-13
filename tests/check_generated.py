@@ -43,7 +43,7 @@ entries = feed.findall('{*}entry')
 ids = {item.findtext('{*}id') for item in entries}
 assert len(entries) == len(ids) == report['articles']
 assert ids == {'https://blog.xcouture.cc/posts/' + p.parent.name + '/' for p in root.glob('posts/*/index.html')}
-for p in (root / 'assets').iterdir():
+for p in (root / 'assets/versioned').iterdir():
     if p.suffix in ('.css', '.js', '.svg'):
         assert hashlib.sha256(p.read_bytes()).hexdigest()[:12] == p.name.split('.')[1]
     if p.suffix == '.js':

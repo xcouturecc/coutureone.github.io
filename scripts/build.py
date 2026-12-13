@@ -199,7 +199,7 @@ def asset_bytes(name):
 def asset_url(name):
     source = ROOT / 'site' / name
     digest = hashlib.sha256(asset_bytes(name)).hexdigest()[:12]
-    return f'/assets/{source.stem}.{digest}{source.suffix}'
+    return f'/assets/versioned/{source.stem}.{digest}{source.suffix}'
 
 
 def page(title, body, path='/', description='用于记录一些琐碎', article=None, cover='/assets/share.png'):
@@ -252,9 +252,9 @@ def build(output, issues, images=True):
             list(pool.map(cache_image, urls))
         assets.images.update({url: None for url in unavailable})
         assets.stats['external'] = len(unavailable)
-    (output / 'assets').mkdir(parents=True, exist_ok=True)
+    (output / 'assets/versioned').mkdir(parents=True, exist_ok=True)
     for name in ['base.css', 'theme.css', 'runtime.js', 'favicon.svg', 'theme-init.js', 'LICENSE-Mirror.txt', 'LICENSE-github-markdown-css.txt']:
-        destination = asset_url(name).split('/')[-1] if name.endswith(('.css', '.js', '.svg')) else name
+        destination = asset_url(name)[len('/assets/'):] if name.endswith(('.css', '.js', '.svg')) else name
         (output / 'assets' / destination).write_bytes(asset_bytes(name))
     user = issues[0]['user']
     avatar = assets.image(user['avatar_url'] + '&s=200')

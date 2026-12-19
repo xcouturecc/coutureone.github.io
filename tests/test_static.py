@@ -24,6 +24,15 @@ def issue(number=1, title='中文与 English', **overrides):
 
 
 class StaticTests(unittest.TestCase):
+    def test_article_back_is_ready_before_deferred_runtime(self):
+        head, _ = builder.page_assets(True)
+        handler = builder.asset_bytes('article-back.js').decode()
+        self.assertIn('history.back()', handler)
+        self.assertLess(head.index('<script>' + handler + '</script>'), head.index('<script src='))
+        self.assertNotIn('history.back()', builder.asset_bytes('runtime.js').decode())
+        self.assertNotIn(handler, builder.page_assets(False)[0])
+
+
     def test_pages_have_content_without_javascript_and_safe_titles(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(builder, 'request', return_value=b'<feed/>'):
             output = Path(directory)

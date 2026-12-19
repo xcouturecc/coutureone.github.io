@@ -495,14 +495,3 @@ document.querySelectorAll('.load-comments').forEach(button => {
     }
   });
 });
-
-// Return to the list page the reader came from, as the original arrow did.
-document.querySelector('#post .back')?.addEventListener('click', event => {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  if (history.length < 2 || !document.referrer) return;
-  const previous = new URL(document.referrer);
-  if (previous.origin === location.origin && (previous.pathname === '/' || /^\/(?:page\/\d+|archive|search|stats|tags\/[^/]+)\/$/.test(previous.pathname))) {
-    event.preventDefault();
-    history.back();
-  }
-});

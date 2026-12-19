@@ -208,6 +208,7 @@ def page_assets(article):
     init = asset_bytes('theme-init.js').decode()
     head = f'<script>{init}</script>'
     if article:
+        head += f'<script>{asset_bytes("article-back.js").decode()}</script>'
         css = (asset_bytes('base.css') + asset_bytes('theme.css')).decode()
         head += f'<style>{css}</style>'
         return head + f'<script src="{asset_url("runtime.js")}" defer></script>', ''

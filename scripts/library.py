@@ -94,7 +94,8 @@ def enhance(root, api, repo, origin, search_url, issues):
         save(tag_url(tag),'#'+tag,''.join(rows))
     data=json.dumps(index,ensure_ascii=False).replace('<',r'\u003c')
     save('/search/','搜索',f'<input type="search" autofocus aria-label="搜索文章" placeholder="搜索标题、标签或正文"><p class="meta" id="results" aria-live="polite"></p><script type="application/json" id="index">{data}</script><script defer src="{search_url}"></script>')
+    portrait = '#user .portrait{display:block;position:relative;width:100px;height:100px;margin-top:75px;margin-bottom:5px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px var(--bg-color),0 0 0 5px #eaeaea;margin-inline:5px;vertical-align:baseline}#user .portrait img{position:absolute;top:-3%;left:-5%;width:105%;height:105%;max-width:none;border:0;padding:0;margin:0;border-radius:0}@media(max-width:800px){#user .portrait{width:75px;height:75px;margin-top:45px}}'
     spacing = '#posts>.button{margin-top:16px}#posts>#footer{margin-top:40px;padding-bottom:36px}'
     for path in [root/'index.html', *root.glob('page/*/index.html')]:
-        path.write_text(path.read_text().replace('</style>', spacing+'</style>', 1).replace('<body>', '<body><nav class="home-tools" aria-label="Site navigation">'+icons+'</nav>', 1))
+        path.write_text(path.read_text().replace('</style>', spacing+portrait+'</style>', 1).replace('<body>', '<body><nav class="home-tools" aria-label="Site navigation">'+icons+'</nav>', 1))
     return pages

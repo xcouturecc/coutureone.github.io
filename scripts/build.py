@@ -295,7 +295,7 @@ def build(output, issues, images=True):
         svg = (ROOT / 'site/icons' / (icon + '.svg')).read_text()
         social.append(f'<a href="{esc(url)}" aria-label="{label}" title="{label}"{target}>{svg}</a>')
     social = ''.join(social)
-    profile = f'''<div id="user"><a href="/"><img src="{esc(avatar_src)}" width="100" height="100" alt="Couture" fetchpriority="high" decoding="async"></a><h1>Couture</h1><p>Persistence is the most valuable thing</p><div class="social" aria-label="社交链接">{social}</div></div>'''
+    profile = f'''<div id="user"><a href="/"><span class="portrait"><img src="{esc(avatar_src)}" width="100" height="100" alt="Couture" fetchpriority="high" decoding="async"></span></a><h1>Couture</h1><p>Persistence is the most valuable thing</p><div class="social" aria-label="社交链接">{social}</div></div>'''
     count = (len(issues) + PER_PAGE - 1) // PER_PAGE
     for n in range(1, count + 1):
         rows = []

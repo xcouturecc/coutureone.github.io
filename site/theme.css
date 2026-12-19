@@ -620,3 +620,30 @@ button:disabled { cursor: wait; opacity: .65; }
 .neighbors {margin-top:38px;border-top:1px solid var(--border-color);padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:20px;line-height:1.55}
 .neighbors small {display:block;margin-bottom:4px}
 .neighbors .next {grid-column:2;text-align:right}
+
+.library-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.library-head h1{margin:0;line-height:1.25}
+.library-head nav{display:flex;gap:clamp(12px,3vw,20px);font-size:14px}
+.library-head a{opacity:.75;padding:6px 0}
+.library-head a:hover,.library-head a:focus-visible{opacity:1}
+.library .since{margin:6px 0 20px;font-size:14px;opacity:.72}
+.library-head nav{flex-wrap:wrap}
+.library-head+input{margin-top:20px}
+#results{margin-top:18px;font-size:13px}
+#results .entry span{min-width:0;overflow-wrap:anywhere}
+#results .snippet{opacity:.76}
+@media(max-width:480px){
+ .library-head h1{font-size:24px}
+ .library-head nav{font-size:13px}
+}
+@media(pointer:coarse){
+ #user .social a,.home-tools a,#posts .post div a{position:relative}
+ #user .social a::before,.home-tools a::before,#posts .post div a::before,#post .back::before{
+   content:"";position:absolute;inset:-4px -2px
+ }
+ #user .social a::before{inset:-11px calc(-1 * clamp(2px,(100vw - 178px)/12,10px))}
+ .library-head a{padding-block:10px}
+ .library input{font-size:16px}
+}
+.library .entry{overflow-wrap:anywhere;min-width:0}
+.library .entry time{flex:none}

@@ -30,7 +30,7 @@ def enhance(root, api, repo, origin, search_url, issues):
             titles[url]=title
             day=datetime.strptime(date,'%b %d, %Y')
             entry=f'<a class="entry" href="{url}"><time>{day:%m-%d}</time><span>{title}</span></a>'
-            months[day.strftime('%Y 年 %m 月')].append(entry)
+            months[day.strftime('%B %Y')].append(entry)
             names=[s.text[1:] for s in BeautifulSoup(labels,'html.parser').select('span')]
             for name in names:
                 tags[name].append(entry.replace('<time>',f'<time>{day:%Y}-'))
@@ -76,11 +76,11 @@ def enhance(root, api, repo, origin, search_url, issues):
         folder.mkdir(parents=True,exist_ok=True)
         head=template.split('<main')[0].replace(origin+'/"',origin+url+'"').replace('Couture&#x27;s Blog',escape(title)+' · Couture&#x27;s Blog')
         tail=template[template.index('<div id="footer">'):]
-        nav='<a href="/">首页</a>　<a href="/archive/">归档</a>　<a href="/search/">搜索</a>'
-        heading = nav + '<h1>' + escape(title) + '</h1>'
-        if url == '/stats/':
-            heading = '<header class="stats-head"><h1>Stats</h1><nav aria-label="Main"><a href="/">Home</a><a href="/archive/">Archive</a><a href="/search/">Search</a></nav></header>'
-            head = head.replace('lang="zh-CN"', 'lang="en"').replace('切换明暗主题', 'Toggle theme').replace('用于记录一些琐碎', 'Writing activity, topics and post statistics')
+        links = [('/', 'Home'), ('/stats/', 'Stats'), ('/archive/', 'Archive'), ('/search/', 'Search')]
+        nav = ''.join(f'<a href="{href}">{name}</a>' for href,name in links if href != url)
+        heading = f'<header class="library-head"><h1>{escape(title)}</h1><nav aria-label="Main">{nav}</nav></header>'
+        description = 'Writing activity, topics and post statistics' if url == '/stats/' else escape(title) + ' · Couture’s Blog'
+        head = head.replace('lang="zh-CN"', 'lang="en"').replace('切换明暗主题', 'Toggle theme').replace('用于记录一些琐碎', description)
         (folder/'index.html').write_text(head+'<main class="page"><div><section class="library">'+heading+body+'</section>'+tail.replace('</div></div></div></main>','</div></div></main>'))
         pages.append(url)
     if __package__:
@@ -89,11 +89,11 @@ def enhance(root, api, repo, origin, search_url, issues):
         from writing import statistics
     save('/stats/', 'Stats', statistics(issues, index, tag_url))
     filters=''.join(tag_link(t) for t in tags)
-    save('/archive/','文章归档','<div class="meta">'+filters+'</div>'+''.join('<h2>'+m+'</h2>'+''.join(rows) for m,rows in months.items()))
+    save('/archive/','Archive',f'<p class="since">{len(index)} posts</p><div class="meta">'+filters+'</div>'+''.join('<h2>'+m+'</h2>'+''.join(rows) for m,rows in months.items()))
     for tag,rows in tags.items():
         save(tag_url(tag),'#'+tag,''.join(rows))
     data=json.dumps(index,ensure_ascii=False).replace('<',r'\u003c')
-    save('/search/','搜索',f'<input type="search" autofocus aria-label="搜索文章" placeholder="搜索标题、标签或正文"><p class="meta" id="results" aria-live="polite"></p><script type="application/json" id="index">{data}</script><script defer src="{search_url}"></script>')
+    save('/search/','Search',f'<input type="search" autofocus aria-label="Search posts" placeholder="Search posts, tags or text…"><div id="results" aria-live="polite"></div><script type="application/json" id="index">{data}</script><script defer src="{search_url}"></script>')
     portrait = '#user .portrait{display:block;position:relative;width:100px;height:100px;margin-top:75px;margin-bottom:5px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px var(--bg-color),0 0 0 5px #eaeaea;margin-inline:5px;vertical-align:baseline}#user .portrait img{position:absolute;top:-3%;left:-5%;width:105%;height:105%;max-width:none;border:0;padding:0;margin:0;border-radius:0}@media(max-width:800px){#user .portrait{width:75px;height:75px;margin-top:45px}}'
     spacing = '#posts>.button{margin-top:16px}#posts>#footer{margin-top:40px;padding-bottom:36px}'
     for path in [root/'index.html', *root.glob('page/*/index.html')]:

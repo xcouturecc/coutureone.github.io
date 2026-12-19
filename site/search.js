@@ -8,7 +8,7 @@ function render(){
  if(!q)return
  const matches=index.filter(p=>p.key.includes(q)||p.text.toLowerCase().includes(q))
  matches.sort((a,b)=>Number(b.key.includes(q))-Number(a.key.includes(q)))
- results.textContent=matches.length?matches.length+' 篇文章':'没有找到相关文章'
+ results.textContent=matches.length?matches.length+(matches.length===1?' post':' posts'):'No matching posts'
  for(const p of matches){
   const link=document.createElement('a')
   link.className='entry'

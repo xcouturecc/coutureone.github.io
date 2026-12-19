@@ -1,11 +1,5 @@
 #writing{--ink:#167663;--faint:color-mix(in srgb,currentColor 8%,transparent);--mid:color-mix(in srgb,var(--ink) 64%,var(--bg-color));font-size:15px;font-variant-numeric:tabular-nums}
 [data-theme=dark] #writing{--ink:#67d4b1}
-.stats-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
-.stats-head h1{margin:0;line-height:1.25}
-.stats-head nav{display:flex;gap:clamp(12px,3vw,20px);font-size:14px}
-.stats-head a{opacity:.75;padding:6px 0}
-.stats-head a:hover,.stats-head a:focus-visible{opacity:1}
-#writing .since{margin:6px 0 20px;font-size:14px;opacity:.72}
 #writing time{font-size:inherit;opacity:1}
 #writing dl{display:grid;grid-template-columns:repeat(6,1fr);gap:18px 6px;padding:20px 0;border-block:1px solid var(--border-color)}
 #writing dl div{display:flex;flex-direction:column-reverse}
@@ -57,3 +51,8 @@
 #writing .matrix button{min-width:0;min-height:30px;background-color:color-mix(in srgb,var(--ink) 9%,transparent)!important;margin:1px}
 #writing .matrix button:hover{background-color:var(--faint)!important}
 #writing .half button{border-radius:2px!important}
+@media(pointer:coarse){
+ #writing .half button{position:relative}
+ #writing .matrix button{min-height:38px}
+ #writing select{min-height:38px}
+}

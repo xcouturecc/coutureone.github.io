@@ -42,13 +42,28 @@
       get('calendar').append(grid);
     }
   }
-  function select(key){
+  // Taps in the gaps target the closest day without covering adjacent buttons.
+  get('calendar').addEventListener('click', event=>{
+    if(event.target.closest('button,small') || !matchMedia('(pointer:coarse)').matches) return;
+    let nearest, distance=16;
+    for(const button of get('calendar').querySelectorAll('button')){
+      const r=button.getBoundingClientRect();
+      const d=Math.hypot(event.clientX-r.left-r.width/2,event.clientY-r.top-r.height/2);
+      if(d<distance){nearest=button;distance=d}
+    }
+    nearest?.click();
+  });
+  function remember(key){
+    history.replaceState({...history.state,statsYear:year.value,statsSelection:key},'');
+  }
+  function select(key,restore=false){
+    if(!restore) remember(key);
     panel.replaceChildren();
     const heading=document.createElement('h3');
     heading.textContent=key.replaceAll('-',' / ');
     const close=document.createElement('button');
     close.textContent='Close';
-    close.onclick=()=>{panel.replaceChildren();year.focus()};
+    close.onclick=()=>{remember(null);panel.replaceChildren();year.focus()};
     heading.append(close);
     panel.append(heading);
     posts.filter(p=>p.date.startsWith(key)).forEach(p=>{
@@ -56,11 +71,14 @@
       a.href=p.url;a.className='entry';a.textContent=p.title;
       panel.append(a);
     });
-    panel.scrollIntoView({block:'nearest'});
+    if(!restore) panel.scrollIntoView({block:'nearest'});
   }
-  year.onchange=()=>{panel.replaceChildren();draw()};
+  year.onchange=()=>{remember(null);panel.replaceChildren();draw()};
   document.querySelectorAll('[data-month]').forEach(btn=>btn.onclick=()=>{
     year.value=btn.dataset.month.slice(0,4);draw();select(btn.dataset.month);
   });
+  const saved=history.state;
+  if(saved?.statsYear && [...year.options].some(o=>o.value===saved.statsYear)) year.value=saved.statsYear;
   draw();
+  if(saved?.statsSelection && posts.some(p=>p.date.startsWith(saved.statsSelection))) select(saved.statsSelection,true);
 })();

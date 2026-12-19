@@ -58,7 +58,7 @@ def statistics(issues, index, tag_url):
     times = bars([(f'{i*4:02}–{i*4+4:02}',hours[i]) for i in range(6)])
     labels = ''.join(f'<a href="{tag_url(t)}">{escape(t)} <small>{n}</small></a>' for t,n in tags.most_common())
     lists = ''
-    for key, title in [('interactions','Most interactions'),('comments','Most comments'),('words','Longest posts')]:
+    for key, title in [('interactions','Most interactions'),('words','Longest posts')]:
         ranking = sorted((p for p in posts if p[key]),key=lambda p:p[key],reverse=True)[:5]
         rows = ''.join(f"""<a class="entry" href="{p['url']}"><span>{escape(p['title'])}</span>
                        <small>{p[key]:,}{' words' if key=='words' else ''}</small></a>""" for p in ranking)

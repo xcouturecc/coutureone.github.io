@@ -1,0 +1,19 @@
+.mermaid-diagram img{display:block;width:100%;height:auto;margin:auto;background:transparent!important}
+.mermaid-diagram.is-wide img{max-width:none!important;width:var(--mermaid-svg-width,960px)!important}
+.markdown-body .unavailable-image{font-size:.9em;opacity:.72}
+.copyable{display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:start;margin:16px 0;background:var(--code-bg);border:1px solid var(--code-border);border-radius:6px;overflow:hidden}
+.markdown-body .copyable pre{margin:0;border:0!important;min-width:0;padding-right:8px}
+button.reader-tool{padding:0!important;width:34px;height:34px;font-size:12px}
+.reader-tool svg{width:17px;height:17px;display:block}
+.copyable .reader-tool{margin-top:7px;opacity:0;transition:opacity .15s}
+.copyable:hover .reader-tool,.copyable .reader-tool:focus-visible,.copyable .reader-tool.feedback{opacity:1}
+@media(hover:none),(pointer:coarse){.copyable .reader-tool{opacity:.85}}
+#post a[aria-haspopup=dialog] img{cursor:zoom-in}
+html.viewing-photo{overflow:hidden}
+.photo-viewer{position:fixed;inset:0;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;border:0;background:transparent;overflow:hidden;overscroll-behavior:contain}
+.photo-viewer[open]{display:flex;align-items:center;justify-content:center}
+.photo-viewer::backdrop{background:rgba(5,7,10,.91)}
+.photo-viewer img{max-width:96%;max-height:90%;touch-action:none;cursor:grab;user-select:none}
+.photo-viewer img:active{cursor:grabbing}
+.photo-viewer div{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));display:flex;gap:10px}
+.photo-viewer button.reader-tool{width:40px;height:40px;border-radius:50%!important}

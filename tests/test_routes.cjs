@@ -26,3 +26,25 @@ async function route(hash) {
   assert.deepEqual(await route('#section-heading'), []);
   console.log('PASS: old post/home/cursor links and ordinary heading anchors');
 })();
+
+const back = fs.readFileSync('site/article-back.js', 'utf8');
+function backFrom(referrer, modifiers = {}, length = 3) {
+  let handler, prevented = false, calls = 0;
+  vm.runInNewContext(back, {
+    URL, location: {origin:'https://blog.xcouture.cc'},
+    document: {referrer, addEventListener(name, fn) { handler = fn; }},
+    history: {length, back() { calls++; }}
+  });
+  handler({button:0, target:{closest: () => true}, preventDefault() {prevented = true}, ...modifiers});
+  assert.equal(prevented, calls === 1);
+  return calls;
+}
+for (const path of ['/posts/53/','/archive/','/stats/','/search/?q=Garmin','/page/2/','/tags/abcd/','/']) {
+  assert.equal(backFrom('https://blog.xcouture.cc' + path), 1);
+}
+for (const url of ['','https://example.org/posts/53/','https://blog.xcouture.cc/posts/foo/']) {
+  assert.equal(backFrom(url), 0);
+}
+assert.equal(backFrom('https://blog.xcouture.cc/posts/14/', {}, 1), 0);
+assert.equal(backFrom('https://blog.xcouture.cc/posts/14/', {metaKey:true}), 0);
+console.log('PASS: article chains, list sources, direct links and modified clicks');

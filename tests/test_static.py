@@ -24,6 +24,63 @@ def issue(number=1, title='中文与 English', **overrides):
 
 
 class StaticTests(unittest.TestCase):
+    def test_missing_screenshot_only_affects_known_post_and_url(self):
+        url = 'https://s3.qjqq.cn/50/6791a43944855.webp!color'
+        source = f'<a href="{url}"><img src="{url}"/></a>'
+        assets = builder.Assets(None, False)
+        rendered = builder.render_content(source, assets, 9)
+        self.assertNotIn(url, rendered)
+        self.assertIn('无线 ping', rendered)
+        self.assertIn(url, builder.render_content(source, assets, 10))
+        self.assertIn('<img', builder.render_content(source.replace(url, '/replacement.png'), assets, 9))
+
+    def test_attachment_does_not_keep_temporary_signature(self):
+        ident = 'fa4ae24e-bc1e-4882-9bf9-98d25ec25daf'
+        url = f'https://private-user-images.githubusercontent.com/123/456-{ident}.png?jwt=temporary'
+        stable = 'https://github.com/user-attachments/assets/' + ident
+        self.assertEqual(builder.canonical_image(url), stable)
+        result = builder.render_content(f'<a href="{url}"><img src="{url}"></a>', builder.Assets(None, False), 11)
+        self.assertEqual(result.count(stable), 2)
+        self.assertNotIn('?jwt=', result)
+
+    def test_expired_signed_attachment_uses_public_url_and_stable_cache(self):
+        ident = 'fa4ae24e-bc1e-4882-9bf9-98d25ec25daf'
+        signed = f'https://private-user-images.githubusercontent.com/123/456-{ident}.png?jwt=temporary'
+        stable = 'https://github.com/user-attachments/assets/' + ident
+        data = io.BytesIO()
+        Image.new('RGB', (12, 12), '#123456').save(data, 'PNG')
+        def fetch(url):
+            if url == signed:
+                raise OSError('expired')
+            self.assertEqual(url, stable)
+            return data.getvalue()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(builder, 'CACHE', Path(tmp)/'cache'), patch.object(builder, 'request', side_effect=fetch) as request:
+            for number in [1,2]:
+                body = f'<a href="{signed}"><img src="{signed}"></a>'
+                output = Path(tmp) / str(number)
+                builder.build(output, [issue(body_html=body)], True)
+                html = (output / 'posts/1/index.html').read_text()
+                self.assertNotIn('?jwt=', html)
+                self.assertIn('src="/assets/images/', html)
+                self.assertNotIn('?jwt=', (output / 'feed.xml').read_text())
+            self.assertEqual(request.call_count, 2)
+
+    def test_static_diagram_and_syntax_fallback(self):
+        source = '<pre>sequenceDiagram\nAlice-&gt;&gt;Bob: Hi</pre>'
+        variants = {mode: dict(svg=f'<svg id="{mode}"/>', width=160, height=80) for mode in ('light','dark')}
+        with tempfile.TemporaryDirectory() as output, patch.object(builder.subprocess, 'run') as render:
+            render.return_value.returncode = 0
+            render.return_value.stdout = json.dumps(variants)
+            html = builder.prerender_diagrams(source, Path(output))
+            soup = BeautifulSoup(html, 'html.parser')
+            self.assertEqual(soup.select_one('pre[hidden][data-diagram-source]').text, 'sequenceDiagram\nAlice->>Bob: Hi')
+            for mode, url in [('light',soup.img['src']), ('dark',soup.source['srcset'])]:
+                self.assertEqual((Path(output) / url.lstrip('/')).read_text(), variants[mode]['svg'])
+            self.assertIn('diagram-controls.', builder.page('title', html, article=issue()))
+            self.assertNotIn('diagram-controls.', builder.page('title', '<pre>plain text</pre>', article=issue()))
+            render.return_value.returncode = 2
+            self.assertEqual(builder.prerender_diagrams(source, Path(output)), source)
+
     def test_article_back_is_ready_before_deferred_runtime(self):
         head, _ = builder.page_assets(True)
         handler = builder.asset_bytes('article-back.js').decode()

@@ -3,7 +3,6 @@ node_modules/
 index.html
 !docs/index.html
 !docs/**/index.html
-package-lock.json
 .idea
 *.iml
 .venv/

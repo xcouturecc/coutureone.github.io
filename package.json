@@ -1,0 +1,8 @@
+{
+  "name": "couture-blog",
+  "private": true,
+  "dependencies": {
+    "mermaid": "11.17.2",
+    "playwright-core": "1.66.0"
+  }
+}

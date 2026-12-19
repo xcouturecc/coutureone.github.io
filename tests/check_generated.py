@@ -30,6 +30,12 @@ for path in files:
             if value.endswith('/'):
                 asset /= 'index.html'
             assert asset.is_file(), (path, value)
+    for diagram in soup.select('.mermaid-diagram picture'):
+        dark = diagram.select_one('source')['srcset']
+        assert dark.startswith('/assets/versioned/diagram.') and (root / dark.lstrip('/')).is_file()
+        assert diagram.select_one('img')['src'].startswith('/assets/versioned/diagram.')
+        assert soup.select_one('script[src*="/diagram-controls."]')
+        assert soup.select_one('pre[hidden][data-diagram-source]')
     for image in soup.select('.markdown-body img[src^="/assets/"]'):
         assert image.get('width') and image.get('height')
         assert image.get('decoding') == 'async'

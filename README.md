@@ -10,6 +10,8 @@ HTML, CSS, images, RSS and sitemap are committed to `docs/`; Vercel serves that
 folder directly. Reading articles requires no GitHub API request or API token.
 
 ```sh
+# Build dependencies: Node 22, Chrome and a CJK font.
+npm ci --ignore-scripts
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-build.txt
 .venv/bin/python -m unittest discover -s tests
@@ -29,6 +31,10 @@ redirect to `/posts/NUMBER/`. Comment Markdown formatting and avatars are retain
 time, sized for 800/1600px displays when useful, and served from the site's own
 origin. Animated and failed image downloads retain their original URL. Image
 cache refreshes every six hours and output filenames include a content hash.
+
+Mermaid blocks are rendered into theme-specific static SVGs by a build-only
+Chrome session with network requests blocked. A syntax error retains readable
+source. The original diagram text is also available in the feed and for copying.
 
 Mirror is no longer required for this static build. Do not copy its older
 `docs/` output over this site.

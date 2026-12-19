@@ -5,6 +5,7 @@
     "original_bytes": 13016978,
     "served_bytes": 4526359,
     "optimized": 42,
-    "external": 1
+    "external": 0,
+    "missing": 1
   }
 }

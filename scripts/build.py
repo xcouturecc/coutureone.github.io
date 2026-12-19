@@ -2,6 +2,7 @@
 """Generate a static blog from public GitHub Issues; publish only after success."""
 from __future__ import annotations
 import argparse
+import subprocess
 import xml.etree.ElementTree as ET
 from rcssmin import cssmin
 from rjsmin import jsmin
@@ -69,6 +70,11 @@ def load_issues(fixture=None):
 
 
 def canonical_image(url):
+    # GitHub renders attachments with short-lived signed query strings.
+    # Use the stable public link from GitHub Markdown for caching and fallback.
+    match = re.fullmatch(r'https://private-user-images\.githubusercontent\.com/\d+/\d+-([0-9a-fA-F-]{36})\.\w+(?:\?.*)?', url)
+    if match:
+        return 'https://github.com/user-attachments/assets/' + match[1]
     # Old username/branch URLs still appear in existing posts.
     url = url.replace('/coutureone/gitblog', '/xcouturecc/gitblog')
     return url.replace('/gitblog@main/', '/gitblog@master/').replace('/gitblog/main/', '/gitblog/master/')
@@ -135,6 +141,13 @@ class Assets:
             return None
 
 
+# A lost external screenshot. Keep the issue unchanged and replace only its
+# known broken URL. Updating the image in the issue automatically supersedes it.
+MISSING_IMAGES = {
+    (9, 'https://s3.qjqq.cn/50/6791a43944855.webp!color'): '无线 ping 测试截图暂时无法显示',
+}
+
+
 def render_content(content, assets, number):
     soup = BeautifulSoup(content or '', 'html.parser')
     for anchor in soup.select('a[href]'):
@@ -146,8 +159,19 @@ def render_content(content, assets, number):
             anchor['rel'] = ['noopener', 'noreferrer']
     for n, image in enumerate(soup.select('img')):
         source = canonical_image(image.get('data-canonical-src') or image.get('src', ''))
+        unavailable = MISSING_IMAGES.get((number, source))
+        if unavailable:
+            notice = soup.new_tag('em', attrs={'class': 'unavailable-image'})
+            notice.string = unavailable
+            parent = image.parent
+            target = parent if parent.name == 'a' and len(parent.contents) == 1 else image
+            target.replace_with(notice)
+            assets.stats['missing'] = assets.stats.get('missing', 0) + 1
+            continue
         image['src'] = source
         image.attrs.pop('data-canonical-src', None)
+        if image.parent.name == 'a' and image.parent.has_attr('href'):
+            image.parent['href'] = canonical_image(image.parent['href'])
         optimized = assets.image(source)
         if optimized:
             image.attrs.update(optimized)
@@ -172,14 +196,54 @@ def render_content(content, assets, number):
             code.string = source
             pre.append(code)
             section.replace_with(pre)
-    # Render GitHub's Mermaid source locally; keep fallback code when the CDN fails.
+    # Normalize language labels before diagram rendering.
     for pre in soup.select('pre'):
-        code = pre.find('code')
         if pre.get('lang') == 'mermaid' or 'mermaid' in ' '.join(pre.get('class', [])):
             pre['data-lang'] = 'mermaid'
     for artifact in soup.select('.js-render-enrichment-loader, .octospinner'):
         artifact.decompose()
     return str(soup)
+
+
+def prerender_diagrams(content, output):
+    if '<pre' not in content.lower():
+        return content
+    soup = BeautifulSoup(content, 'html.parser')
+    changed = False
+    for block in soup.select('pre'):
+        code = block.find('code')
+        source = (code or block).get_text().strip()
+        labels = ' '.join(str(elem.get(attr, '')) for elem in (block, code) if elem
+                          for attr in ('lang', 'data-lang', 'class'))
+        if not ('mermaid' in labels.lower() or
+                re.match(r'^(?:graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie|journey|mindmap|timeline|gitGraph)\b', source, re.I)):
+            continue
+        result = subprocess.run(['node', str(ROOT / 'scripts/diagrams.cjs')],
+                                input=source, text=True, capture_output=True, timeout=65)
+        if result.returncode == 2:
+            print('Mermaid syntax error, retaining original code block')
+            continue
+        if result.returncode:
+            raise RuntimeError('Diagram build failed: ' + result.stderr[:300])
+        variants = json.loads(result.stdout)
+        urls = {}
+        for mode in ('light', 'dark'):
+            svg = variants[mode]['svg']
+            digest = hashlib.sha256(svg.encode()).hexdigest()[:12]
+            urls[mode] = f'/assets/versioned/diagram.{digest}.svg'
+            write(output, urls[mode].lstrip('/'), svg)
+        light = variants['light']
+        graph = soup.new_tag('div', attrs={'class':'mermaid-diagram'})
+        picture = soup.new_tag('picture')
+        picture.append(soup.new_tag('source', srcset=urls['dark'], media='(prefers-color-scheme: dark)'))
+        picture.append(soup.new_tag('img', src=urls['light'], alt='Mermaid diagram',
+                                    width=light['width'], height=light['height'], decoding='async'))
+        graph.append(picture)
+        block.insert_before(graph)
+        block['hidden'] = ''
+        block['data-diagram-source'] = ''
+        changed = True
+    return str(soup) if changed else content
 
 
 def display_date(value):
@@ -193,7 +257,8 @@ def esc(value):
 def asset_bytes(name):
     source = ROOT / 'site' / name
     if name == 'runtime.js':
-        return asset_bytes('common.js') + b';' + jsmin(source.read_text()).encode()
+        return b';'.join((asset_bytes('common.js'), jsmin(source.read_text()).encode(),
+                          asset_bytes('reading.js')))
     transform = {'.css': cssmin, '.js': jsmin}.get(source.suffix)
     return transform(source.read_text()).encode() if transform else source.read_bytes()
 
@@ -209,7 +274,7 @@ def page_assets(article):
     head = f'<script>{init}</script>'
     if article:
         head += f'<script>{asset_bytes("article-back.js").decode()}</script>'
-        css = (asset_bytes('base.css') + asset_bytes('theme.css')).decode()
+        css = (asset_bytes('base.css') + asset_bytes('theme.css') + asset_bytes('reading.css')).decode()
         head += f'<style>{css}</style>'
         return head + f'<script src="{asset_url("runtime.js")}" defer></script>', ''
     # Skip the GitHub markdown stylesheet on pages without article bodies.
@@ -222,6 +287,8 @@ def page_assets(article):
 
 def page(title, body, path='/', description='用于记录一些琐碎', article=None, cover='/assets/share.png'):
     head, tail = page_assets(article)
+    if article and 'class="mermaid-diagram"' in body:
+        head += f'<script src="{asset_url("diagram-controls.js")}" defer></script>'
     footer = f'''<div id="footer">© {datetime.now(ZoneInfo('Asia/Shanghai')).year} Couture's Blog. Powered by <a href="https://github.com/LoeiFy/Mirror" target="_blank" rel="noopener noreferrer">Mirror</a> . <a href="https://github.com/{REPO}/issues" target="_blank" rel="noopener noreferrer">Source</a></div>'''
     body = body.replace('<!-- site-footer -->', footer)
     meta = ''
@@ -250,9 +317,15 @@ def build(output, issues, images=True):
     # Fetch independent images concurrently; a slow remote host never blocks all images.
     if images:
         urls = {issues[0]['user']['avatar_url'] + '&s=200'}
+        temporary_sources = {}
         for issue in issues:
             soup = BeautifulSoup(issue['body_html'], 'html.parser')
-            urls.update(canonical_image(i.get('data-canonical-src') or i.get('src', '')) for i in soup.select('img'))
+            for image in soup.select('img'):
+                raw_url = image.get('data-canonical-src') or image.get('src', '')
+                url = canonical_image(raw_url)
+                urls.add(url)
+                if url != raw_url and url.startswith('https://github.com/user-attachments/assets/'):
+                    temporary_sources[url] = raw_url
         unavailable = set()
         def cache_image(url):
             if urlparse(url).hostname not in IMAGE_HOSTS:
@@ -261,17 +334,23 @@ def build(output, issues, images=True):
             path.parent.mkdir(parents=True, exist_ok=True)
             if path.exists() and time.time() - path.stat().st_mtime < 6 * 3600:
                 return
-            try:
-                path.write_bytes(request(url))
-            except Exception:
-                if not path.exists():
-                    unavailable.add(url)
+            # A fresh attachment URL may already be signed by GitHub. Keep
+            # it out of generated files and use the stable URL for the cache.
+            for source in dict.fromkeys((temporary_sources.get(url, url), url)):
+                try:
+                    data = request(source)
+                except Exception:
+                    continue
+                path.write_bytes(data)
+                return
+            if not path.exists():
+                unavailable.add(url)
         with ThreadPoolExecutor(max_workers=8) as pool:
             list(pool.map(cache_image, urls))
         assets.images.update({url: None for url in unavailable})
         assets.stats['external'] = len(unavailable)
     (output / 'assets/versioned').mkdir(parents=True, exist_ok=True)
-    for name in ['base.css', 'theme.css', 'search.js', 'runtime.js', 'favicon.svg', 'theme-init.js', 'LICENSE-Mirror.txt', 'LICENSE-github-markdown-css.txt']:
+    for name in ['base.css', 'theme.css', 'search.js', 'runtime.js', 'diagram-controls.js', 'favicon.svg', 'theme-init.js', 'LICENSE-Mirror.txt', 'LICENSE-github-markdown-css.txt']:
         destination = asset_url(name)[len('/assets/'):] if name.endswith(('.css', '.js', '.svg')) else name
         (output / 'assets' / destination).write_bytes(asset_bytes(name))
     user = issues[0]['user']
@@ -326,6 +405,7 @@ def build(output, issues, images=True):
             if node.has_attr('srcset'):
                 del node['srcset']
         feed_content[number] = str(fragment)
+        content = prerender_diagrams(content, output)
         labels = ''.join(f'<a href="{esc(label["url"].replace("api.github.com/repos/", "github.com/"))}">#{esc(label["name"])}</a>' for label in issue['labels'])
         github = issue['html_url']
         comments_control = f'<button type="button" class="button load-comments" data-count="{issue["comments"]}">View Comments ({issue["comments"]})</button>' if issue['comments'] else f'<a class="button" href="{github}#new_comment_field" target="_blank" rel="noopener noreferrer">Add Comments</a>'

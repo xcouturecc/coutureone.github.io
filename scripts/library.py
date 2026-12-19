@@ -44,6 +44,8 @@ def enhance(root, api, repo, origin, search_url, issues):
         soup=BeautifulSoup(raw,'html.parser')
         names=[a.text[1:] for a in soup.select('#post > .labels a')]
         title=soup.select_one('#post > h1').text
+        for notice in soup.select('.unavailable-image'):
+            notice.decompose()
         index.append(dict(title=title,url=url,key=' '.join([title]+names).lower(),text=soup.select_one('.markdown-body').get_text(' ',strip=True)))
         nav=''
         for j,label,cls in [(i+1,'上一篇','prev'),(i-1,'下一篇','next')]:

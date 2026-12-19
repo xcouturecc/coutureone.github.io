@@ -4,7 +4,7 @@ from datetime import datetime
 from html import escape
 from bs4 import BeautifulSoup
 
-def enhance(root, api, repo, origin, search_url):
+def enhance(root, api, repo, origin, search_url, issues):
     titles = {}
     tags = defaultdict(list)
     index = []
@@ -19,6 +19,7 @@ def enhance(root, api, repo, origin, search_url):
         return f'<a href="{tag_url(tag)}">{name}</a>'
     icons = ''
     for slug,label,shape in [
+        ('stats','写作统计','<path d="M5 19v-5M12 19V5M19 19V9"/>'),
         ('search','搜索','<circle cx="10" cy="10" r="7"/><line x1="15" y1="15" x2="21" y2="21"/>'),
         ('archive','归档','<rect x="2" y="4" width="20" height="5" rx="1"/><rect x="4" y="9" width="16" height="12" rx="1"/><line x1="10" y1="13" x2="14" y2="13"/>')]:
         icons += f'<a href="/{slug}/" title="{label}" aria-label="{label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">{shape}</svg></a>'
@@ -78,6 +79,11 @@ def enhance(root, api, repo, origin, search_url):
         nav='<a href="/">首页</a>　<a href="/archive/">归档</a>　<a href="/search/">搜索</a>'
         (folder/'index.html').write_text(head+'<main class="page"><div><section class="library">'+nav+'<h1>'+escape(title)+'</h1>'+body+'</section>'+tail.replace('</div></div></div></main>','</div></div></main>'))
         pages.append(url)
+    if __package__:
+        from .writing import statistics
+    else:
+        from writing import statistics
+    save('/stats/', '写作统计', statistics(issues, index, tag_url))
     filters=''.join(tag_link(t) for t in tags)
     save('/archive/','文章归档','<div class="meta">'+filters+'</div>'+''.join('<h2>'+m+'</h2>'+''.join(rows) for m,rows in months.items()))
     for tag,rows in tags.items():

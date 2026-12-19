@@ -353,7 +353,7 @@ def build(output, issues, images=True):
         from scripts.library import enhance
     else:
         from library import enhance
-    extra = enhance(output, api, REPO, ORIGIN, asset_url('search.js'))
+    extra = enhance(output, api, REPO, ORIGIN, asset_url('search.js'), issues)
     urls = extra + ['/'] + [f'/posts/{i["number"]}/' for i in issues]
     write(output, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{ORIGIN}{p}</loc></url>' for p in urls) + '</urlset>')
     write(output, 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')

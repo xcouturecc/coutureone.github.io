@@ -28,8 +28,10 @@ content fetch/build retains the previously generated site.
 Comments load only when requested. If GitHub is unavailable, article text remains
 readable and the comment section offers a GitHub link. Old `/#/posts/NUMBER` links
 redirect to `/posts/NUMBER/`. Comment Markdown formatting and avatars are retained; executable HTML is filtered. Repository and GitHub attachment images are downloaded at build
-time, sized for 800/1600px displays when useful, and served from the site's own
-origin. Animated and failed image downloads retain their original URL. Image
+time and served from the site's own origin. JPEG photos get responsive WebP
+widths of 800, 1080 and 1600 pixels when useful. Other formats keep the 800
+and 1600 pixel options. Zoom opens the largest available version.
+Animated and failed image downloads retain their original URL. Image
 cache refreshes every six hours and output filenames include a content hash.
 
 Mermaid blocks are rendered into theme-specific static SVGs by a build-only

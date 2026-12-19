@@ -118,13 +118,42 @@ class StaticTests(unittest.TestCase):
 
     def test_images_keep_ratio_and_supply_responsive_sizes(self):
         data = io.BytesIO()
-        Image.new('RGB', (2400, 1200), '#99aabb').save(data, 'PNG')
+        Image.new('RGB', (2400, 1200), '#99aabb').save(data, 'JPEG')
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as cache, patch.object(builder, 'CACHE', Path(cache)), patch.object(builder, 'request', return_value=data.getvalue()):
-            asset = builder.Assets(Path(directory)).image('https://raw.githubusercontent.com/xcouturecc/gitblog/master/img/test.png')
+            asset = builder.Assets(Path(directory)).image('https://raw.githubusercontent.com/xcouturecc/gitblog/master/img/test.jpg')
             self.assertEqual((asset['width'], asset['height']), (2400, 1200))
-            self.assertIn('800w', asset['srcset'])
-            self.assertIn('1600w', asset['srcset'])
-            self.assertTrue((Path(directory) / asset['src'].lstrip('/')).exists())
+            links = [part.split() for part in asset['srcset'].split(', ')]
+            self.assertEqual([size for _, size in links], ['800w', '1080w', '1600w'])
+            self.assertEqual(asset['src'], links[-1][0])
+            for url, descriptor in links:
+                width = int(descriptor[:-1])
+                with Image.open(Path(directory) / url.lstrip('/')) as picture:
+                    self.assertEqual(picture.size, (width, width // 2))
+
+    def test_responsive_images_never_enlarge_or_repeat_the_source(self):
+        for width in (640, 800, 960, 1080, 1536):
+            with self.subTest(width=width), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                data = io.BytesIO()
+                Image.new('RGB', (width, 720), '#99aabb').save(data, 'JPEG')
+                url = 'https://raw.githubusercontent.com/xcouturecc/gitblog/master/img/photo.jpg'
+                with patch.object(builder, 'CACHE', root / 'cache'), patch.object(builder, 'request', return_value=data.getvalue()):
+                    rendered = builder.render_content(f'<a href="{url}"><img src="{url}"></a>', builder.Assets(root), 1)
+                soup = BeautifulSoup(rendered, 'html.parser')
+                sizes = [int(part.split()[1][:-1]) for part in soup.img['srcset'].split(', ')]
+                self.assertEqual(sizes, [w for w in (800, 1080) if w < width] + [width])
+                self.assertEqual(soup.a['href'], soup.img['src'])
+                self.assertTrue(soup.a['href'].endswith(f'-{width}.webp'))
+
+    def test_png_screenshots_keep_original_resolution_choices(self):
+        data = io.BytesIO()
+        Image.new('RGB', (2400, 1200), '#99aabb').save(data, 'PNG')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.object(builder, 'CACHE', root / 'cache'), patch.object(builder, 'request', return_value=data.getvalue()):
+                asset = builder.Assets(root).image('https://raw.githubusercontent.com/xcouturecc/gitblog/master/img/test.png')
+            self.assertEqual([part.split()[1] for part in asset['srcset'].split(', ')], ['800w', '1600w'])
+            self.assertTrue(asset['src'].endswith('-1600.webp'))
 
     def test_api_failure_keeps_existing_site(self):
         with patch.object(builder, 'load_issues', side_effect=RuntimeError('API unavailable')), patch('sys.argv', ['build.py']):

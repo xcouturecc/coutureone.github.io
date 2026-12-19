@@ -103,14 +103,17 @@ class Assets:
             image = Image.open(io.BytesIO(original))
             if getattr(image, 'is_animated', False):
                 return None
+            # Preserve the existing resolution choices for PNG screenshots with small text.
+            sizes = (800, 1080, 1600) if image.format == 'JPEG' else (800, 1600)
             image = ImageOps.exif_transpose(image)
             width, height = image.size
             if image.mode not in ('RGB', 'RGBA'):
                 image = image.convert('RGBA' if 'transparency' in image.info else 'RGB')
             variants = []
-            for target in sorted({min(width, 800), min(width, 1600)}):
+            for target in sorted({min(width, size) for size in sizes}):
                 resized = image.copy()
-                resized.thumbnail((target, round(height * target / width)), Image.Resampling.LANCZOS)
+                # Let Pillow compute the aspect ratio so rounding never narrows a candidate.
+                resized.thumbnail((target, height), Image.Resampling.LANCZOS)
                 data = io.BytesIO()
                 resized.save(data, format='WEBP', quality=85, method=6)
                 variants.append((resized.width, data.getvalue()))

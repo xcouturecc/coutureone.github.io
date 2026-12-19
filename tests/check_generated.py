@@ -14,7 +14,7 @@ for path in files:
     assert subprocess.run(['git', 'check-ignore', '--no-index', '-q', str(path)], cwd=root.parent).returncode == 1, f'Generated page is ignored: {path}'
     raw = path.read_text()
     soup = BeautifulSoup(raw, 'html.parser')
-    assert soup.html['lang'] == 'zh-CN'
+    assert soup.html['lang'] == ('en' if path == root / 'stats/index.html' else 'zh-CN')
     assert soup.title.get_text()
     assert not any(secret in raw for secret in ['ghp_', 'bearer ', 'api.github.com/graphql'])
     assert soup.find('link', rel='canonical')

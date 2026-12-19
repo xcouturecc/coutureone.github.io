@@ -31,19 +31,19 @@ def statistics(issues, index, tag_url):
     first = posts[-1]['date']
     days = Counter(p['date'] for p in posts)
     months = Counter(day[:7] for day in (p['date'] for p in posts))
-    totals = [('文章', len(posts)), ('正文字数', sum(p['words'] for p in posts)),
-              ('发文天数', len(days)), ('标签', len(tags)),
-              ('评论', sum(p['comments'] for p in posts)), ('表情回应', sum(p['reactions'] for p in posts))]
+    totals = [('Posts', len(posts)), ('Words', sum(p['words'] for p in posts)),
+              ('Posting days', len(days)), ('Tags', len(tags)),
+              ('Comments', sum(p['comments'] for p in posts)), ('Reactions', sum(p['reactions'] for p in posts))]
     metrics = ''.join(f'<div><dt>{name}</dt><dd>{value:,}</dd></div>' for name,value in totals)
     years = sorted({d[:4] for d in days}, reverse=True)
     options = ''.join(f'<option>{y}</option>' for y in years)
-    matrix = '<b>年份</b>'+''.join(f'<span>{i}</span>' for i in range(1,13))+'<b>合计</b>'
+    matrix = '<b>Year</b>'+''.join(f'<span>{i}</span>' for i in range(1,13))+'<b>Total</b>'
     for y in years:
         matrix += f'<b>{y}</b>'
         for i in range(1,13):
             key = f'{y}-{i:02}'
             n = months[key]
-            matrix += (f'<button data-month="{key}" aria-label="{y}年{i}月，{n}篇">{n}</button>'
+            matrix += (f'<button data-month="{key}" aria-label="{key} · {n} post{"" if n == 1 else "s"}">{n}</button>'
                        if n else '<span>·</span>')
         matrix += f'<b>{sum(v for k,v in months.items() if k.startswith(y))}</b>'
 
@@ -54,30 +54,30 @@ def statistics(issues, index, tag_url):
 
     weekdays = Counter(p['weekday'] for p in posts)
     hours = Counter(p['hour']//4 for p in posts)
-    week = bars([(f'周{x}',weekdays[i]) for i,x in enumerate('一二三四五六日')])
-    times = bars([(f'{i*4:02}–{i*4+4:02} 时',hours[i]) for i in range(6)])
+    week = bars([(x,weekdays[i]) for i,x in enumerate('Mon Tue Wed Thu Fri Sat Sun'.split())])
+    times = bars([(f'{i*4:02}–{i*4+4:02}',hours[i]) for i in range(6)])
     labels = ''.join(f'<a href="{tag_url(t)}">{escape(t)} <small>{n}</small></a>' for t,n in tags.most_common())
     lists = ''
-    for key, title in [('interactions','互动最多'),('comments','评论最多'),('words','篇幅最长')]:
+    for key, title in [('interactions','Most interactions'),('comments','Most comments'),('words','Longest posts')]:
         ranking = sorted((p for p in posts if p[key]),key=lambda p:p[key],reverse=True)[:5]
         rows = ''.join(f"""<a class="entry" href="{p['url']}"><span>{escape(p['title'])}</span>
-                       <small>{p[key]:,} {'字' if key=='words' else '次'}</small></a>""" for p in ranking)
-        lists += f'<h2>{title}</h2>{rows or "暂无记录"}'
+                       <small>{p[key]:,}{' words' if key=='words' else ''}</small></a>""" for p in ranking)
+        lists += f'<h2>{title}</h2>{rows or "No posts yet"}'
     data = json.dumps([{k:p[k] for k in ('url','title','date')} for p in posts],
                       ensure_ascii=False).replace('<',r'\u003c')
     return f"""
 <style>{cssmin((SITE/'stats.css').read_text())}</style>
 <div id="writing">
-<p class="since">从 <time>{first.replace('-', '.')}</time> 开始记录<span id="elapsed"></span></p>
+<p class="since">Writing since <time>{first.replace('-', '.')}</time><span id="elapsed"></span></p>
 <dl>{metrics}</dl>
-<h2>发文日历<select id="year" aria-label="选择年份">{options}</select></h2>
+<h2>Activity<select id="year" aria-label="Select year">{options}</select></h2>
 <div id="calendar"></div>
-<div class="legend"><span id="annual"></span>少 <i></i><i></i><i></i><i></i> 多</div>
-<h2>每月发文</h2><div class="matrix">{matrix}</div>
+<div class="legend"><span id="annual"></span>Less <i></i><i></i><i></i><i></i> More</div>
+<h2>Posts by month</h2><div class="matrix">{matrix}</div>
 <div id="selection" aria-live="polite"></div>
-<div class="habits"><div><h2>星期分布</h2>{week}</div><div><h2>发布时段</h2>{times}</div></div>
-<h2>常写的话题</h2><div class="topics">{labels}</div>
+<div class="habits"><div><h2>Day of week</h2>{week}</div><div><h2>Time of day</h2>{times}</div></div>
+<h2>Topics</h2><div class="topics">{labels}</div>
 {lists}
-<p class="meta">按北京时间统计公开文章。字数按汉字和连续英文、数字估算，互动为评论与表情回应之和。</p>
+<p class="meta">Dates use Beijing time (UTC+8). Each Chinese character or group of English letters and digits counts as one word. Interactions include comments and reactions.</p>
 <script type="application/json" id="records">{data}</script>
 <script>{jsmin((SITE/'stats.js').read_text())}</script></div>"""

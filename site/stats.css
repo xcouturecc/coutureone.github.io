@@ -20,7 +20,7 @@
 .legend{margin-top:10px;display:flex;align-items:center;gap:4px}
 .legend i{width:10px}
 #annual{margin-right:auto}
-.matrix{display:grid;grid-template-columns:3.4em repeat(12,1fr) 2.4em;text-align:center;font-size:14px;row-gap:6px;align-items:center}
+.matrix{display:grid;grid-template-columns:3.4em repeat(12,1fr) 3.2em;text-align:center;font-size:14px;row-gap:6px;align-items:center}
 .matrix b:first-child,.matrix b:nth-child(14n+1){text-align:left}
 .matrix span{opacity:.55}
 #writing .matrix button{color:var(--ink);font-weight:600;line-height:2;border-radius:4px}

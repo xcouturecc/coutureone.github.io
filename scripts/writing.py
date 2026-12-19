@@ -78,6 +78,5 @@ def statistics(issues, index, tag_url):
 <div class="habits"><div><h2>Day of week</h2>{week}</div><div><h2>Time of day</h2>{times}</div></div>
 <h2>Topics</h2><div class="topics">{labels}</div>
 {lists}
-<p class="meta">Dates use Beijing time (UTC+8). Each Chinese character or group of English letters and digits counts as one word. Interactions include comments and reactions.</p>
 <script type="application/json" id="records">{data}</script>
 <script>{jsmin((SITE/'stats.js').read_text())}</script></div>"""

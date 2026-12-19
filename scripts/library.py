@@ -77,10 +77,11 @@ def enhance(root, api, repo, origin, search_url, issues):
         head=template.split('<main')[0].replace(origin+'/"',origin+url+'"').replace('Couture&#x27;s Blog',escape(title)+' · Couture&#x27;s Blog')
         tail=template[template.index('<div id="footer">'):]
         nav='<a href="/">首页</a>　<a href="/archive/">归档</a>　<a href="/search/">搜索</a>'
+        heading = nav + '<h1>' + escape(title) + '</h1>'
         if url == '/stats/':
-            nav = '<a href="/">Home</a>　<a href="/archive/">Archive</a>　<a href="/search/">Search</a>'
+            heading = '<header class="stats-head"><h1>Stats</h1><nav aria-label="Main"><a href="/">Home</a><a href="/archive/">Archive</a><a href="/search/">Search</a></nav></header>'
             head = head.replace('lang="zh-CN"', 'lang="en"').replace('切换明暗主题', 'Toggle theme').replace('用于记录一些琐碎', 'Writing activity, topics and post statistics')
-        (folder/'index.html').write_text(head+'<main class="page"><div><section class="library">'+nav+'<h1>'+escape(title)+'</h1>'+body+'</section>'+tail.replace('</div></div></div></main>','</div></div></main>'))
+        (folder/'index.html').write_text(head+'<main class="page"><div><section class="library">'+heading+body+'</section>'+tail.replace('</div></div></div></main>','</div></div></main>'))
         pages.append(url)
     if __package__:
         from .writing import statistics
@@ -93,6 +94,7 @@ def enhance(root, api, repo, origin, search_url, issues):
         save(tag_url(tag),'#'+tag,''.join(rows))
     data=json.dumps(index,ensure_ascii=False).replace('<',r'\u003c')
     save('/search/','搜索',f'<input type="search" autofocus aria-label="搜索文章" placeholder="搜索标题、标签或正文"><p class="meta" id="results" aria-live="polite"></p><script type="application/json" id="index">{data}</script><script defer src="{search_url}"></script>')
+    spacing = '#posts>.button{margin-top:16px}#posts>#footer{margin-top:40px;padding-bottom:36px}'
     for path in [root/'index.html', *root.glob('page/*/index.html')]:
-        path.write_text(path.read_text().replace('<body>', '<body><nav class="home-tools" aria-label="Site navigation">'+icons+'</nav>', 1))
+        path.write_text(path.read_text().replace('</style>', spacing+'</style>', 1).replace('<body>', '<body><nav class="home-tools" aria-label="Site navigation">'+icons+'</nav>', 1))
     return pages

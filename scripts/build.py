@@ -315,6 +315,72 @@ def write(output, path, text):
     target.write_text(text)
 
 
+def friend_accounts():
+    accounts = {}
+    for page_num in range(1, 101):
+        batch = api(f'repos/{REPO}/issues/44/comments?per_page=100&page={page_num}')
+        for comment in batch:
+            user = comment['user']
+            if user['login'] == AUTHOR or not comment.get('reactions', {}).get('heart'):
+                continue
+            match = re.search(r'^\s*链接\s*[:：]\s*(https?://\S+)', comment.get('body') or '', re.M)
+            if match:
+                key = match[1].rstrip('/')
+                accounts.setdefault(key, set()).add(user['id'])
+        if len(batch) < 100:
+            break
+    return {url: ids.pop() for url, ids in accounts.items() if len(ids) == 1}
+
+
+def friend_page(document, output, images):
+    table = BeautifulSoup(document, 'html.parser').select_one('.markdown-body table')
+    if not table or [th.get_text(strip=True) for th in table.select('th')] != ['名字','链接','描述']:
+        return document
+    rows = []
+    for tr in table.select('tbody tr'):
+        cells = tr.find_all('td')
+        if len(cells) != 3 or not cells[1].a:
+            return document
+        url = cells[1].a.get('href', '')
+        if not url.startswith(('https://','http://')):
+            return document
+        rows.append((url, cells[0].get_text(strip=True), cells[2].get_text(strip=True)))
+    if not rows:
+        return document
+    known = {'https://blog.yihong0618.me':15976103, 'https://mrasong.com':1849527}
+    if images and any(url.rstrip('/') not in known for url, _, _ in rows):
+        try:
+            known.update({k:v for k,v in friend_accounts().items() if k not in known})
+        except (OSError, ValueError, KeyError):
+            print('Friend lookup unavailable, using cached avatars')
+    cards = []
+    for url, name, desc in rows:
+        key = url.rstrip('/')
+        uid = known.get(key)
+        filename = 'assets/friends/' + hashlib.sha256(key.encode()).hexdigest()[:20] + '.webp'
+        previous = ROOT / 'docs' / filename
+        icon = esc(name[:1].upper())
+        data = previous.read_bytes() if images and previous.exists() else None
+        if images and not data and isinstance(uid, int):
+            try:
+                raw = request(f'https://avatars.githubusercontent.com/u/{uid}?v=4&s=144')
+                with Image.open(io.BytesIO(raw)) as picture:
+                    buf = io.BytesIO()
+                    ImageOps.fit(picture.convert('RGBA'), (144,144)).save(buf, 'WEBP', quality=84)
+                    data = buf.getvalue()
+            except (OSError, ValueError, Image.DecompressionBombError):
+                print('Avatar unavailable for GitHub user', uid)
+        if data:
+            target = output / filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            icon = f'<img width="44" height="44" alt="" loading="lazy" decoding="async" src="/{filename}">'
+        cards.append(f'<a class="friend" href="{esc(url)}" rel="nofollow"><span aria-hidden="true">{icon}</span><div><strong>{esc(name)}</strong><small>{esc(desc)}</small></div></a>')
+    grid = '<div class="friends">' + ''.join(cards) + '</div>'
+    css = cssmin((ROOT / 'site/friends.css').read_text())
+    return re.sub(r'<table\b[^>]*>.*?</table>', lambda _: grid, document, count=1, flags=re.S).replace('</head>', f'<style>{css}</style></head>')
+
+
 def build(output, issues, images=True):
     assets = Assets(output, images)
     # Fetch independent images concurrently; a slow remote host never blocks all images.
@@ -413,7 +479,10 @@ def build(output, issues, images=True):
         github = issue['html_url']
         comments_control = f'<button type="button" class="button load-comments" data-count="{issue["comments"]}">View Comments ({issue["comments"]})</button>' if issue['comments'] else f'<a class="button" href="{github}#new_comment_field" target="_blank" rel="noopener noreferrer">Add Comments</a>'
         body = f'''<article id="post"><a class="back" href="/" aria-label="返回">{(ROOT / "site/icons/back.svg").read_text()}</a><h1>{esc(issue['title'])}</h1><p>Updated at<span>{display_date(issue['updated_at'])}</span></p><div class="markdown-body">{content}</div><div class="labels">{labels}</div><section id="comments" data-issue="{number}" aria-label="评论"><div class="comments-actions">{comments_control}</div><div class="comments-list" aria-live="polite"></div><!-- site-footer --></section></article>'''
-        write(output, f'posts/{number}/index.html', page(issue['title'] + " - Couture's Blog", body, f'/posts/{number}/', plain, issue, cover))
+        document = page(issue['title'] + " - Couture's Blog", body, f'/posts/{number}/', plain, issue, cover)
+        if number == 44:
+            document = friend_page(document, output, images)
+        write(output, f'posts/{number}/index.html', document)
     # Use the same issue snapshot for Atom and HTML, preserving existing entry IDs.
     feed = ET.Element('feed', xmlns='http://www.w3.org/2005/Atom')
     ET.SubElement(feed, 'id').text = ORIGIN

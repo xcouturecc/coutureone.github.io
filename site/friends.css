@@ -1,0 +1,8 @@
+#post .friend{display:flex;gap:14px;align-items:center;padding:13px 0;color:inherit;text-decoration:none;line-height:1.5}
+.friends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(230px,calc(50% - 14px))),1fr));column-gap:28px}
+@media(max-width:519px){.friend+.friend{border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}}
+.friend span{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,currentColor 9%,transparent)}
+#post .friend img{display:block;width:44px;height:44px;margin:0;border:0;padding:0;cursor:pointer}
+.friend div{min-width:0;overflow-wrap:anywhere}
+.friend small{display:block;font-size:14px;opacity:.76;margin-top:2px}
+.friend:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:3px}

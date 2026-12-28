@@ -315,70 +315,51 @@ def write(output, path, text):
     target.write_text(text)
 
 
-def friend_accounts():
-    accounts = {}
-    for page_num in range(1, 101):
-        batch = api(f'repos/{REPO}/issues/44/comments?per_page=100&page={page_num}')
-        for comment in batch:
-            user = comment['user']
-            if user['login'] == AUTHOR or not comment.get('reactions', {}).get('heart'):
-                continue
-            match = re.search(r'^\s*链接\s*[:：]\s*(https?://\S+)', comment.get('body') or '', re.M)
-            if match:
-                key = match[1].rstrip('/')
-                accounts.setdefault(key, set()).add(user['id'])
-        if len(batch) < 100:
-            break
-    return {url: ids.pop() for url, ids in accounts.items() if len(ids) == 1}
+FRIEND_SOURCE = f'https://raw.githubusercontent.com/{REPO}/master/friends/'
+
+
+def copy_friend_avatar(filename, output):
+    # gitblog supplies ready-to-serve WebP files. Only publish the exact bytes
+    # named by the manifest under the site's existing immutable cache rule.
+    match = re.fullmatch(r'friend\.([a-f0-9]{20})\.webp', filename)
+    if not match:
+        raise ValueError('Invalid friend image name')
+    path = 'assets/versioned/' + filename
+    cached = ROOT / 'docs' / path
+    data = cached.read_bytes() if cached.is_file() else request(FRIEND_SOURCE + filename)
+    if hashlib.sha256(data).hexdigest()[:20] != match[1]:
+        raise ValueError('Friend image does not match manifest')
+    target = output / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    return '/' + path
 
 
 def friend_page(document, output, images):
-    table = BeautifulSoup(document, 'html.parser').select_one('.markdown-body table')
-    if not table or [th.get_text(strip=True) for th in table.select('th')] != ['名字','链接','描述']:
+    # Preserve the introduction and controls from #44. The list itself comes
+    # entirely from gitblog, including intentionally empty lists.
+    section = re.search(r'(<h2\b[^>]*>已收录</h2>\s*)(?:<markdown-accessiblity-table>)?'
+                        r'(?:<table\b.*?</table>|<p[^>]*>暂无已审核友链。</p>)'
+                        r'(?:</markdown-accessiblity-table>)?', document, flags=re.S)
+    if not section:
         return document
-    rows = []
-    for tr in table.select('tbody tr'):
-        cells = tr.find_all('td')
-        if len(cells) != 3 or not cells[1].a:
-            return document
-        url = cells[1].a.get('href', '')
-        if not url.startswith(('https://','http://')):
-            return document
-        rows.append((url, cells[0].get_text(strip=True), cells[2].get_text(strip=True)))
-    if not rows:
-        return document
-    known = {'https://blog.yihong0618.me':15976103, 'https://mrasong.com':1849527}
-    if images and any(url.rstrip('/') not in known for url, _, _ in rows):
-        try:
-            known.update({k:v for k,v in friend_accounts().items() if k not in known})
-        except (OSError, ValueError, KeyError):
-            print('Friend lookup unavailable, using cached avatars')
+    manifest = json.loads(request(FRIEND_SOURCE + 'index.json'))
+    if manifest.get('version') != 1 or not isinstance(manifest.get('friends'), list):
+        raise ValueError('Unsupported gitblog friend directory')
     cards = []
-    for url, name, desc in rows:
-        key = url.rstrip('/')
-        uid = known.get(key)
-        filename = 'assets/friends/' + hashlib.sha256(key.encode()).hexdigest()[:20] + '.webp'
-        previous = ROOT / 'docs' / filename
+    for row in manifest['friends']:
+        name, url, desc = row['name'], row['link'], row['desc']
+        if not url.startswith(('https://', 'http://')) or not urlparse(url).hostname:
+            raise ValueError('Invalid friend URL')
         icon = esc(name[:1].upper())
-        data = previous.read_bytes() if images and previous.exists() else None
-        if images and not data and isinstance(uid, int):
-            try:
-                raw = request(f'https://avatars.githubusercontent.com/u/{uid}?v=4&s=144')
-                with Image.open(io.BytesIO(raw)) as picture:
-                    buf = io.BytesIO()
-                    ImageOps.fit(picture.convert('RGBA'), (144,144)).save(buf, 'WEBP', quality=84)
-                    data = buf.getvalue()
-            except (OSError, ValueError, Image.DecompressionBombError):
-                print('Avatar unavailable for GitHub user', uid)
-        if data:
-            target = output / filename
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
-            icon = f'<img width="44" height="44" alt="" loading="lazy" decoding="async" src="/{filename}">'
+        if images and row['avatar']:
+            src = copy_friend_avatar(row['avatar'], output)
+            icon = f'<img width="44" height="44" alt="" loading="lazy" decoding="async" src="{src}">'
         cards.append(f'<a class="friend" href="{esc(url)}" rel="nofollow"><span aria-hidden="true">{icon}</span><div><strong>{esc(name)}</strong><small>{esc(desc)}</small></div></a>')
-    grid = '<div class="friends">' + ''.join(cards) + '</div>'
+    grid = '<div class="friends">' + ''.join(cards) + '</div>' if cards else '<p>暂无已审核友链。</p>'
     css = cssmin((ROOT / 'site/friends.css').read_text())
-    return re.sub(r'<table\b[^>]*>.*?</table>', lambda _: grid, document, count=1, flags=re.S).replace('</head>', f'<style>{css}</style></head>')
+    document = document[:section.end(1)] + grid + document[section.end():]
+    return document.replace('</head>', f'<style>{css}</style></head>')
 
 
 def build(output, issues, images=True):

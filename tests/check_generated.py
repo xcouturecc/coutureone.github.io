@@ -52,6 +52,8 @@ assert ids == {'https://blog.xcouture.cc/posts/' + p.parent.name + '/' for p in 
 for p in (root / 'assets/versioned').iterdir():
     if p.suffix in ('.css', '.js', '.svg'):
         assert hashlib.sha256(p.read_bytes()).hexdigest()[:12] == p.name.split('.')[1]
+    if p.name.startswith('friend.'):
+        assert p.name == 'friend.' + hashlib.sha256(p.read_bytes()).hexdigest()[:20] + '.webp'
     if p.suffix == '.js':
         subprocess.run(['node', '--check', p], check=True)
 print('PASS: Atom entries, asset hashes and JavaScript syntax')

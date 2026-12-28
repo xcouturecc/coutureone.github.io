@@ -40,3 +40,14 @@ source. The original diagram text is also available in the feed and for copying.
 
 Mirror is no longer required for this static build. Do not copy its older
 `docs/` output over this site.
+
+## Friends
+
+The source repository publishes the approved list in
+[gitblog/friends/index.json](https://github.com/xcouturecc/gitblog/blob/master/friends/index.json)
+alongside ready-to-serve avatars. Publish those files before enabling this build.
+Only the source repository handles approvals and avatar refreshes. During the
+static build, the site reads the directory and copies the verified WebP bytes
+to the existing immutable /assets/versioned/ path. Visitors fetch no directory
+or avatar from GitHub. Missing avatars use the first character of the name.
+A failed download or checksum mismatch stops publication and retains the last build.

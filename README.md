@@ -6,8 +6,9 @@
 ## Static site
 
 The blog reads public Issues from `xcouturecc/gitblog` at build time. Generated
-HTML, CSS, images, RSS and sitemap are committed to `docs/`; Vercel serves that
-folder directly. Reading articles requires no GitHub API request or API token.
+HTML, CSS, images, RSS and sitemap are committed to `docs/`. Cloudflare Pages
+and Vercel publish this same folder. Reading articles requires no GitHub API
+request or API token.
 
 ```sh
 # Build dependencies: Node 22, Chrome and a CJK font.
@@ -21,9 +22,15 @@ python3 -m http.server 8766 --directory docs
 
 GitHub Actions checks for new/edited Issues every 30 minutes, and can also be
 started with **Actions → Refresh static blog → Run workflow**. Scheduled runs
-may be delayed by GitHub. A generated-pages commit triggers Vercel's existing
-Git integration. The workflow must be enabled on the production branch. A failed
-content fetch/build retains the previously generated site.
+may be delayed by GitHub. Keep this workflow enabled on `main`. A failed build
+leaves the last published site intact.
+
+Cloudflare Pages project `couture-blog` watches `docs/*` and `cloudflare/*` on
+`main`. Set the build root to `docs`, the command to `sh ../cloudflare/prepare.sh`
+and the output directory to `.`. The script validates the published files and
+adds cache headers, indexing rules for pages.dev and a fallback 404 in the
+Pages build workspace. Vercel continues deploying `docs/` independently.
+See [hosting rollback](ROLLBACK.md#hosting-rollback) for the cutover procedure.
 
 Comments load only when requested. If GitHub is unavailable, article text remains
 readable and the comment section offers a GitHub link. Old `/#/posts/NUMBER` links

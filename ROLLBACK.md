@@ -1,5 +1,21 @@
 # Rollback
 
+## Hosting rollback
+
+For a Cloudflare deployment problem, first check the latest successful
+production deployment in Vercel for the same Git commit and confirm that
+`blog.xcouture.cc` is still assigned to that project. Change only the existing
+proxied `blog` CNAME back to the target shown in Vercel's Domains settings.
+Keep the Cloudflare proxy enabled. Verify the homepage, a post, RSS,
+robots.txt and a missing page over HTTPS. Leave both Git integrations on.
+
+To switch back to Pages, confirm the `couture-blog` deployment, check its
+custom domain and restore the proxied CNAME to `couture-blog.pages.dev`.
+Verify the public hostname has no `noindex` header. A content regression
+shared by both providers requires reverting the offending content or build.
+
+## Historical typography rollback
+
 Before this optimization, the working typography version was saved as commit
 `ce3dcfc` and tag `rollback/before-static-performance`. The original deployed
 version before typography is `fb49d1b`.
